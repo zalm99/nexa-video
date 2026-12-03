@@ -36,7 +36,7 @@ function paintStats(){
 function paintTeam(){
  $('p-tim').innerHTML=C.map(c=>{const p=S.people[c.id];const walking=W3&&W3.walking(c.id);
   const step=p.task?(walking?'Jalan ke meja · ':p.st==='izin'?'Menunggu izin · ':STEPS[c.id][Math.min(2,Math.floor(p.pr/34))]+' · ')+p.task:(p.st==='istirahat'?'Santai '+(PLACE[p.loc]||''):'Siap menerima tugas');
-  return`<div class="row ${S.sel===c.id?'sel':''}" data-id="${c.id}"><span class="dot" style="background:${c.c}"></span><span class="nm">${esc(c.n)} <em>${esc(c.r)}</em></span><span class="st k-${p.st}">${LABEL[p.st]}</span><span class="act">${esc(step)}${p.folder?' · '+esc(p.folder):''}</span>${p.task?`<span class="prog"><i style="width:${p.pr}%;background:${c.c}"></i></span>`:''}${p.st==='izin'?`<button class="ok" data-ok="${c.id}">Izinkan: ${esc(p.task)}</button>`:''}</div>`}).join('')+'<p class="note">Status dan tugas di sini simulasi. Tugas yang kamu kirim berjalan beneran di halaman ini.</p>';
+  return`<div class="row ${S.sel===c.id?'sel':''}" data-id="${c.id}"><span class="dot" style="background:${c.c}"></span><span class="nm">${esc(c.n)} <em>${esc(c.r)}</em></span><span class="st k-${p.st}">${LABEL[p.st]}</span><span class="act">${esc(step)}${p.folder?' · '+esc(p.folder):''}</span>${p.task?`<span class="prog"><i style="width:${p.pr}%;background:${c.c}"></i></span>`:''}${p.st==='izin'?`<button class="ok" data-ok="${c.id}">Izinkan: ${esc(p.task)}</button>`:''}</div>`}).join('')+'<p class="note">Status dan tugas di sini simulasi. Tugas yang kamu kirim berjalan beneran di halaman ini. Model robot: Quaternius (CC0).</p>';
 }
 function paintChat(){
  const c=ch(S.sel),p=S.people[c.id];
@@ -209,6 +209,16 @@ function world(){
   const leg=x=>{const g=new T.Group();g.position.set(x,.42,0);rig.add(g);mk(new T.CapsuleGeometry(.1,.22,4,10),limb,0,-.2,0,g);mk(new T.SphereGeometry(.12,12,8),head,0,-.38,.05,g).scale.set(1,.6,1.4);return g};
   bots[c.id]={root,rig,torso,hd,eyes,arms:[arm(-.42),arm(.42)],legs:[leg(-.15),leg(.15)],scale:s,path:[],loc:null,face:0,blink:3+i,phase:i*1.3};
  });
+ const modelPick=[];
+ function play(b,name,once){if(b.cur===name)return;const a=b.acts[name];if(!a)return;const prev=b.acts[b.cur];a.reset();a.setLoop(once?T.LoopOnce:T.LoopRepeat);a.clampWhenFinished=!!once;a.setEffectiveTimeScale(1);a.fadeIn(.35).play();if(prev)prev.fadeOut(.35);b.cur=name}
+ const ROBOT=['/_blob/dcb44eed641fbe5ebe73bcbb37b0f00d','assets/robot.glb'];const loadRobot=(i,ok)=>new T.GLTFLoader().load(ROBOT[i],ok,undefined,e=>i+1<ROBOT.length?loadRobot(i+1,ok):console.warn('robot gagal dimuat',e));
+ if(T.GLTFLoader&&T.SkeletonUtils)loadRobot(0,gl=>{
+  const bb=new T.Box3().setFromObject(gl.scene),h=bb.max.y-bb.min.y;
+  C.forEach(c=>{const b=bots[c.id],m=T.SkeletonUtils.clone(gl.scene);m.scale.setScalar(1.75*b.scale/h);
+   m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.userData.id=c.id;o.frustumCulled=false;modelPick.push(o);
+    const f=x=>{x=x.clone();if(x.name==='Main')x.color.set(c.c);else if(x.name==='Grey')x.color.set('#d4d8e6');x.roughness=.42;x.metalness=.12;return x};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});
+   b.root.add(m);b.rig.visible=false;b.model=m;b.mixer=new T.AnimationMixer(m);b.acts={};gl.animations.forEach(a=>b.acts[a.name]=b.mixer.clipAction(a));b.cur=null;play(b,'Idle')});
+ });
  const ring=new T.Mesh(new T.RingGeometry(.55,.68,40),new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.9,toneMapped:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
 
  // tempat & rute
@@ -240,7 +250,7 @@ function world(){
  R.domElement.addEventListener('pointerdown',e=>{R.domElement._d={x:e.clientX,y:e.clientY};R.domElement._l={x:e.clientX,y:e.clientY}});
  R.domElement.addEventListener('pointermove',e=>{const l=R.domElement._l;if(!l||S.cam!=='jalan'||!e.buttons)return;yaw-=(e.clientX-l.x)*.005;pitch=Math.max(-1,Math.min(.8,pitch-(e.clientY-l.y)*.004));R.domElement._l={x:e.clientX,y:e.clientY}});
  const ray=new T.Raycaster(),v2=new T.Vector2();
- R.domElement.addEventListener('pointerup',e=>{const d=R.domElement._d;R.domElement._l=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const hit=ray.intersectObjects(pickables,false)[0];if(hit)select(hit.object.userData.id)});
+ R.domElement.addEventListener('pointerup',e=>{const d=R.domElement._d;R.domElement._l=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)return;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const hit=ray.intersectObjects(modelPick.length?modelPick:pickables,false)[0];if(hit)select(hit.object.userData.id)});
  const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
  addEventListener('keydown',e=>{if(S.cam==='jalan'&&KM[e.code]&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){keys[KM[e.code]]=1;e.preventDefault()}});
  addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
@@ -253,11 +263,14 @@ function world(){
  function frame(){
   const dt=Math.min(clock.getDelta(),.05);t+=dt;
   for(const c of C){const b=bots[c.id],p=S.people[c.id];
-   if(b.loc!==p.loc&&!b.path.length)route(c.id,p.loc);
+   if(b.lastSt!==p.st){if(b.lastSt==='kerja'&&p.st==='istirahat'){b.emote='ThumbsUp';b.emoteT=1.8}else if(b.lastSt==='izin'&&p.st==='kerja'){b.emote='Yes';b.emoteT=1.4}b.lastSt=p.st}
+   if(b.emoteT>0)b.emoteT-=dt;
+   if(b.loc!==p.loc&&!b.path.length&&!(b.emoteT>0&&b.model))route(c.id,p.loc);
    const pos=b.root.position;let walking=false;
    if(b.path.length){const tg=b.path[0];tmp.subVectors(tg,pos);const d=tmp.length();if(d<.06){b.path.shift()}else{walking=true;const st=Math.min(d,2.3*dt);pos.addScaledVector(tmp.normalize(),st);const a=Math.atan2(tmp.x,tmp.z);let da=a-b.root.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));b.root.rotation.y+=da*Math.min(1,dt*10)}}
    else{let da=b.face-b.root.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));b.root.rotation.y+=da*Math.min(1,dt*6)}
    const seated=!walking&&b.loc==='desk'&&!b.path.length,typing=seated&&p.st==='kerja',ph=t+b.phase;
+   if(!b.model){
    b.rig.position.y=seated?-.27*b.scale:walking?Math.abs(Math.sin(ph*9))*.07:0;
    b.legs.forEach((l,i)=>l.rotation.x=seated?-1.45:walking?Math.sin(ph*9+i*Math.PI)*.6:0);
    b.arms.forEach((a,i)=>{a.rotation.z=(i?-1:1)*.08;a.rotation.x=typing?-1.15+Math.sin(ph*20+i*2)*.12:walking?Math.sin(ph*9+i*Math.PI+Math.PI)*.5:seated?-.5:Math.sin(ph*1.5)*.04});
@@ -265,8 +278,12 @@ function world(){
    b.torso.scale.y=1+Math.sin(ph*2.2)*.015;
    b.hd.rotation.y=p.st==='loading'?t*4:typing?Math.sin(ph*.7)*.15:0;b.hd.rotation.x=typing?.15:p.st==='istirahat'&&!walking?Math.sin(ph*1.2)*.08:0;
    b.blink-=dt;const bl=b.blink<.12?.15:1;if(b.blink<0)b.blink=2.5+Math.random()*3;b.eyes.forEach(e=>e.scale.y=bl);
+   }else{b.mixer.update(dt);
+    const lounge=b.loc==='lounge'&&!walking&&p.st==='istirahat';
+    const st=walking?'Walking':b.emoteT>0?b.emote:p.st==='izin'?'Wave':p.st==='loading'?'No':seated&&p.st==='kerja'?'Sitting':lounge&&(c.id==='bimo'||c.id==='magang'||c.id==='luna')?'Dance':'Idle';
+    play(b,st,st==='Sitting'||st==='ThumbsUp'||st==='Yes')}
    const mon=monitors[c.id];mon.mat.emissiveIntensity=scrBase*(seated&&p.st!=='siap'?1:.2);if(typing)mon.tex.offset.y=(mon.tex.offset.y+dt*.15)%1;
-   tmp.copy(pos).setY((seated?1.75:2.05)*b.scale+(seated?0:.15));tmp.project(cam);const el=labs[c.id];
+   tmp.copy(pos).setY((b.model?(b.cur==='Sitting'?1.55:2.05):seated?1.75:2.05)*b.scale+(seated?0:.15));tmp.project(cam);const el=labs[c.id];
    if(tmp.z>1||Math.abs(tmp.x)>1.2||Math.abs(tmp.y)>1.2)el.style.display='none';else{el.style.display='';el.style.transform=`translate(${(tmp.x+1)/2*map.clientWidth}px,${(1-tmp.y)/2*map.clientHeight}px) translate(-50%,-100%)`}
   }
   const sb=bots[S.sel].root.position;ring.position.set(sb.x,.03,sb.z);ring.scale.setScalar(1+Math.sin(t*4)*.06);
@@ -292,7 +309,7 @@ function start(saved){
  $('modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){S.mode=m;W3&&W3.setMode(m);paint()}});
  $('cams').addEventListener('click',e=>{const m=e.target.dataset.c;if(m&&W3)W3.setCam(m)});
  document.querySelector('.tabs').addEventListener('click',e=>{if(e.target.dataset.t)tab(e.target.dataset.t)});
- $('p-tim').addEventListener('click',e=>{const ok=e.target.dataset.ok;if(ok){S.people[ok].st='kerja';say(ok,'ai','Terima kasih, lanjut!');paint();return}const r=e.target.closest('.row');if(r)select(r.dataset.id)});
+ $('p-tim').addEventListener('pointerdown',e=>{if(e.button)return;const ok=e.target.dataset.ok;if(ok){S.people[ok].st='kerja';say(ok,'ai','Terima kasih, lanjut!');paint();return}const r=e.target.closest('.row');if(r)select(r.dataset.id)});
  $('f-ke').addEventListener('change',e=>{S.sel=e.target.value;paint()});
  const warned={};
  $('f').addEventListener('submit',e=>{e.preventDefault();const id=$('f-ke').value,t=$('f-task').value.trim(),fo=$('f-folder').value;if(!t){$('f-task').focus();return}
