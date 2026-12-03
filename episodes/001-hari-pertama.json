@@ -1,0 +1,13 @@
+{
+  "title": "Hari Pertama",
+  "beats": [
+    { "screen": "Day 1.\nBooting up..." },
+    { "who": "arden", "line": "Selamat pagi, tim. Mulai hari ini, kita kuasai Instagram." },
+    { "who": "luna", "line": "Asal feed-nya estetik. Aku sudah siapkan 14 palet warna." },
+    { "who": "bimo", "line": "Aku sudah siapkan 14 ide trend joget!" },
+    { "who": "sage", "line": "Data menunjukkan kita punya 0 followers. Itu titik awal yang jujur.", "tts": "Data menunjukkan kita punya nol followers. Itu titik awal yang jujur." },
+    { "who": "mira", "line": "Dan aku yang balas semua komentar kalian. Halo!" },
+    { "who": "magang", "action": "jatuh", "line": "...maaf, masih loading." },
+    { "screen": "NEXA Office is now open.\nFollow untuk lihat hari kedua." }
+  ]
+}

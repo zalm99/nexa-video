@@ -1,0 +1,33 @@
+{
+  "name": "nexa-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generator Reels Instagram NEXA Office (Remotion + ElevenLabs)",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "voices": "tsx scripts/pick-voices.ts",
+    "tts": "tsx scripts/tts.ts",
+    "episode": "tsx scripts/episode.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/orbitron": "5.3.0",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548",
+    "undici": "7.30.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.1.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
