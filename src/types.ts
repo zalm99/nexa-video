@@ -24,7 +24,27 @@ export type LineBeat = {
 };
 export type EpisodeBeat = ScreenBeat | LineBeat;
 
+/** Sampul yang memancing klik: close-up satu karakter + teks besar. */
+export type CoverHook = {
+  /** teks besar di atas, mis. "HARI PERTAMA" */
+  top: string;
+  /** teks kecil di bawahnya */
+  sub: string;
+  /** teks bawah sebelum punchline */
+  bottom: string;
+  /** punchline dalam kotak merah */
+  punch: string;
+  /** karakter yang disorot */
+  focus: CharacterId;
+  /** Si Magang dalam posisi terkapar */
+  fallen?: boolean;
+  /** emoji kaget dari karakter lain */
+  reactions?: Partial<Record<CharacterId, string>>;
+};
+
 export type Episode = {
+  /** sampul yang memancing klik (opsional) */
+  cover?: CoverHook;
   title: string;
   /** judul besar di atas video (hook), tampil sepanjang video */
   hook?: string;

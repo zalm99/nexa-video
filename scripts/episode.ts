@@ -24,6 +24,7 @@ async function uploadKit(serveUrl: string, browserExecutable: string | null, id:
     episode: num ? `EP. ${String(Number(num)).padStart(2, "0")}` : "NEXA OFFICE",
     title: ep.title,
     tagline: "Kantor yang semua karyawannya AI",
+    hook: ep.cover ?? null,
   };
   const cover = await selectComposition({ serveUrl, id: "Cover", inputProps: coverProps, browserExecutable });
   const coverFile = path.join(out, `${id}-cover.png`);

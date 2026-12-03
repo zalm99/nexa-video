@@ -53,6 +53,7 @@ Satu episode = satu file JSON di `episodes/`:
 | `title` | Judul episode, tampil di cover dan di bawah hook. |
 | `hook` | (opsional) Judul besar di atas video. Muncul besar saat intro lalu menetap sebagai header. Kata berhuruf KAPITAL diberi warna kuning. |
 | `handle` | (opsional) Username Instagram tanpa `@`, ditampilkan di outro. |
+| `cover` | (opsional) Sampul yang memancing klik: `top` (teks besar), `sub`, `bottom`, `punch` (kotak merah), `focus` (karakter yang disorot), `fallen` (Si Magang terkapar), `reactions` (emoji kaget). Tanpa field ini, sampul berupa foto kantor biasa. |
 | `caption`, `hashtags` | (opsional) Caption Instagram dan daftar hashtag tanpa `#`. |
 | `screen` | Teks layar penuh. Gaya otomatis: beat pertama = layar *boot*, beat terakhir = *outro* dengan logo dan tombol Follow. Bisa diatur lewat `"style": "boot" \| "card" \| "outro"` dan `"seconds"`. |
 | `who` | `yusril`, `luna`, `bimo`, `sage`, `mira`, atau `magang`. |
