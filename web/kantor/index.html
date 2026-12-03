@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id" data-mode="malam">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kantor NEXA Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-playful: a game-like control room for a cast of AI coworkers
+   IDEA the NEXA office floor plan seen from above, like a management sim, with a live staff panel
+   PICTURE the office map: rooms, desks, glowing monitors, six robots who walk, work and wait for approval
+   COLOUR night navy floor, glass rooms, each character's signature colour; Siang and Sunset retint the map
+   TYPE Orbitron for the NEXA mark, Baloo 2 for everything else
+   LAYOUT laptop: map left, staff panel right, full height; phone: map on top, panel below */
+:root{color-scheme:dark;--bg:#0b0d1f;--ink:#eef1ff;--mute:#9aa3c7;--panel:#14173a;--line:#262a5c;--acc:#ffd23f;
+--floor:#171a3d;--tile:#1c2048;--wall:#2b2f66;--glass:#5f7cff33;--sky1:#0a0c2a;--sky2:#2a1f6b;--lamp:#8a7bff;--wood:#3a2f5c;--grass:#14301f}
+html[data-mode=siang]{--floor:#e9e4da;--tile:#f2eee6;--wall:#b9b2a5;--glass:#9fd3ff55;--sky1:#7cc4ff;--sky2:#d9f0ff;--lamp:#ffffff;--wood:#c0895a;--grass:#6fae4f}
+html[data-mode=sunset]{--floor:#5a3a3a;--tile:#6b4444;--wall:#8f5a48;--glass:#ffb38a44;--sky1:#ff7b54;--sky2:#ffd28a;--lamp:#ffcf8a;--wood:#9a5a3a;--grass:#4f5a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);height:100%}
+.stage{position:relative;display:flex;flex-direction:column;padding:14px 16px;gap:10px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.logo{font:900 24px/1 Orbitron,sans-serif;letter-spacing:.06em;background:linear-gradient(90deg,#4f8cff,#b57bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{font:700 13px "Baloo 2";color:var(--mute);-webkit-text-fill-color:var(--mute);letter-spacing:0;margin-left:6px}
+.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin-left:auto}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:36px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1a1530}
+.map{position:relative;flex:1;min-height:340px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--grass)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.who{cursor:pointer;outline:none}
+.who:focus-visible .bod{filter:drop-shadow(0 0 6px #ffd23f)}
+.who .bod{transition:transform .3s}
+.who:hover .bod,.who.sel .bod{transform:scale(1.08)}
+.mover{transition:transform 2.4s cubic-bezier(.5,0,.4,1)}
+.walk .legs{animation:step .32s infinite alternate}
+@keyframes step{to{transform:translateY(-3px)}}
+.typing .arm{animation:tap .25s infinite alternate}
+@keyframes tap{to{transform:translateY(2px)}}
+.mon{transition:fill .4s}
+.pill{font:700 13px "Baloo 2";paint-order:stroke}
+.hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:#fff;background:#0009;padding:4px 10px;border-radius:999px;pointer-events:none}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:14px 14px 8px}
+.stat{background:#0003;border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute);line-height:1.15;display:block}
+.tabs{display:flex;gap:6px;padding:6px 14px}
+.tabs button{flex:1;border:1px solid var(--line);background:none;border-radius:12px;min-height:44px;font-weight:700;cursor:pointer;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#1a1530}
+.pane{flex:1;overflow:auto;padding:8px 14px 14px;min-height:0}
+.pane[hidden]{display:none}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px;border-radius:14px;cursor:pointer;border:1px solid transparent}
+.row:hover,.row.sel{background:#ffffff0d;border-color:var(--line)}
+.dot{width:12px;height:12px;border-radius:50%}
+.nm{font-weight:800}
+.nm em{font-style:normal;font-weight:500;color:var(--mute);font-size:14px}
+.act{grid-column:2/4;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{grid-column:2/4;height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .9s}
+.st{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.k-kerja{background:#2fd4b522;color:#4ff0cf}.k-izin{background:#ff5a7a22;color:#ff8aa2}.k-istirahat{background:#ffd23f22;color:#ffd23f}.k-siap{background:#ffffff14;color:var(--mute)}.k-loading{background:#b57bff22;color:#d3b0ff}
+.ok{grid-column:2/4;justify-self:start;border:0;background:#ff5a7a;color:#fff;font-weight:800;border-radius:10px;padding:6px 14px;min-height:36px;cursor:pointer}
+label{display:block;font-weight:700;margin:12px 0 4px}
+select,textarea,input{width:100%;background:#0004;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{margin-top:12px;width:100%;border:0;background:var(--acc);color:#1a1530;font-weight:800;border-radius:12px;min-height:48px;cursor:pointer;font-size:17px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:#0003;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px;min-height:34px}
+.chat{display:flex;flex-direction:column;height:100%}
+.chead{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px 0;min-height:160px}
+.m{max-width:86%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:#4f8cff;color:#fff;border-bottom-right-radius:4px}
+.m.ai{align-self:flex-start;background:#ffffff12;border-bottom-left-radius:4px}
+.m.log{align-self:flex-start;background:none;font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);padding:0 4px}
+.send{display:flex;gap:8px}
+.send button{border:0;background:var(--acc);color:#1a1530;font-weight:800;border-radius:12px;padding:0 18px;cursor:pointer;min-height:48px}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);height:auto}html,body{height:auto}.map{min-height:0;aspect-ratio:10/7;flex:none}aside{border-left:0;border-top:1px solid var(--line)}.pane{overflow:visible}.msgs{max-height:50vh}.seg{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.mover{transition:none}.walk .legs,.typing .arm{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="stage">
+  <div class="top">
+    <div class="logo">NEXA<small>Office · live</small></div>
+    <div class="seg" id="modes" role="group" aria-label="Waktu"><button data-m="siang">Siang</button><button data-m="sunset">Sunset</button><button data-m="malam">Malam</button></div>
+  </div>
+  <div class="map" id="map"><svg id="svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Denah kantor NEXA"></svg><div class="hint">Klik karakter untuk ngobrol</div></div>
+</section>
+<aside>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" role="tablist"><button role="tab" data-t="tim">Tim</button><button role="tab" data-t="tugas">Tugas baru</button><button role="tab" data-t="chat">Chat</button></div>
+  <div class="pane" id="p-tim"></div>
+  <div class="pane" id="p-tugas" hidden>
+    <form id="f">
+      <label for="f-ke">Ke</label><select id="f-ke"></select>
+      <label for="f-folder">Folder project</label>
+      <select id="f-folder"><option>konten-instagram</option><option>episode-002</option><option>website-nexa</option><option>laporan-followers</option><option>balas-komentar</option></select>
+      <label for="f-task">Tugasnya</label>
+      <textarea id="f-task" placeholder="Mis. Bikin 3 ide judul episode 2 yang bikin penasaran"></textarea>
+      <div class="chips" id="ideas"></div>
+      <button class="go" type="submit">Kirim tugas</button>
+      <p class="note">Satu tugas per karakter. Tugas yang menyentuh hal penting (posting, hapus, bayar) akan berhenti dulu menunggu izinmu.</p>
+    </form>
+  </div>
+  <div class="pane" id="p-chat" hidden>
+    <div class="chat"><div class="chead" id="chead"></div><div class="msgs" id="msgs"></div>
+    <form class="send" id="sf"><input id="si" autocomplete="off" placeholder="Tulis pesan…"><button>Kirim</button></form>
+    <p class="note" id="cnote">Jawaban dibuat AI sesuai kepribadian tiap karakter. Data kantor di halaman ini simulasi.</p></div>
+  </div>
+</aside>
+</div>
+<script>
+{
+const C=[
+ {id:'yusril',n:'Yusril',r:'CEO',c:'#4f8cff',desk:[200,125],p:'CEO NEXA Office. Ambisius, percaya diri, suka target besar dan pidato motivasi singkat. Memanggil lawan bicara "partner".'},
+ {id:'luna',n:'Luna',r:'Lead Designer',c:'#b57bff',desk:[170,330],p:'Lead Designer. Perfeksionis dan dramatis, terobsesi estetika feed, punya 14 palet warna.'},
+ {id:'bimo',n:'Bimo',r:'Marketing',c:'#ff8a3d',desk:[340,330],p:'Marketing. Heboh, lucu, semangat berlebihan, selalu bawa ide trend joget dan kata-kata gaul.'},
+ {id:'sage',n:'Sage',r:'Data Analyst',c:'#aab6cc',desk:[510,330],p:'Data Analyst. Kaku dan logis, bicara datar dengan angka dan persentase, tidak paham candaan.'},
+ {id:'mira',n:'Mira',r:'Customer Service',c:'#2fd4b5',desk:[170,520],p:'Customer Service. Ramah, sabar, hangat, sopan, suka menyapa dan berterima kasih.'},
+ {id:'magang',n:'Si Magang',r:'Magang',c:'#ffd23f',desk:[340,520],p:'Robot magang kecil. Polos, sering salah paham, kadang "masih loading", sering jatuh dari kursi tapi semangat.'}
+];
+const SPOT={pantry:[790,170],lounge:[790,500],rapat:[500,120]};
+const STEPS={yusril:['Membaca laporan','Menyusun strategi','Menulis memo tim'],luna:['Memilih palet','Merapikan layout','Ekspor desain'],bimo:['Riset trend','Menulis hook','Menyusun caption'],sage:['Membaca data','Menghitung rata-rata','Membuat grafik'],mira:['Membaca komentar','Menulis balasan','Mengirim balasan'],magang:['Loading…','Membaca tugas','Mencoba lagi']};
+const IDEAS=['3 judul episode 2 yang bikin penasaran','Rekap insight episode 1','Balas komentar pertama dengan ramah','Posting Reels jam 19.00 WIB'];
+const RISKY=/posting|upload|hapus|bayar|kirim email|publish/i;
+const def={mode:'malam',tab:'tim',sel:'luna',done:7,people:{
+ yusril:{st:'kerja',task:'Target 1.000 followers minggu ini',folder:'konten-instagram',pr:35,loc:'desk'},
+ luna:{st:'kerja',task:'Desain sampul episode 2',folder:'episode-002',pr:62,loc:'desk'},
+ bimo:{st:'izin',task:'Posting Reels jam 19.00 WIB',folder:'konten-instagram',pr:80,loc:'desk',asked:true},
+ sage:{st:'kerja',task:'Analisis insight episode 1',folder:'laporan-followers',pr:18,loc:'desk'},
+ mira:{st:'istirahat',task:'',folder:'',pr:0,loc:'pantry',rest:6},
+ magang:{st:'loading',task:'Merapikan folder',folder:'website-nexa',pr:8,loc:'desk'}},
+ chats:{luna:[{k:'me',t:'Luna, sampul episode 2 gimana?'},{k:'log',t:'Membaca episode-002/naskah.json'},{k:'ai',t:'Sedang kupilih antara ungu senja dan ungu tengah malam. Ini keputusan besar, partner. Beri aku 5 menit… atau 14.'}]}};
+let S;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ch=id=>C.find(c=>c.id===id);
+const LABEL={kerja:'Bekerja',izin:'Menunggu izin',istirahat:'Istirahat',siap:'Siap',loading:'Loading'};
+const svg=$('svg');
+let sample=null;
+
+function where(id){const p=S.people[id],c=ch(id);if(p.loc==='desk')return[c.desk[0],c.desk[1]+34];const s=SPOT[p.loc],i=C.indexOf(c);return[s[0]+(i%3-1)*52,s[1]+Math.floor(i/3)*44-10]}
+
+function scene(){
+ const desks=C.map(c=>`<g transform="translate(${c.desk[0]},${c.desk[1]})"><rect x="-58" y="-26" width="116" height="40" rx="8" fill="var(--wood)"/><rect x="-58" y="10" width="116" height="6" rx="3" fill="#0003"/><rect x="-36" y="-22" width="72" height="22" rx="4" fill="#111"/><rect class="mon" id="mon-${c.id}" x="-33" y="-19" width="66" height="16" rx="2" fill="#223"/><g id="code-${c.id}">${[0,1,2].map(i=>`<rect x="${-28+i*4}" y="${-16+i*4}" width="${30-i*6}" height="2" fill="${c.c}" opacity=".8"/>`).join('')}</g><circle cx="0" cy="40" r="15" fill="#0005"/></g>`).join('');
+ const plant=(x,y)=>`<g transform="translate(${x},${y})"><circle r="16" fill="#2f8f5a"/><circle r="10" cx="-6" cy="-5" fill="#45b373"/><circle r="5" fill="#9a6b45" cy="14"/></g>`;
+ svg.innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><pattern id="tl" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="var(--floor)"/><rect width="20" height="20" fill="var(--tile)"/><rect x="20" y="20" width="20" height="20" fill="var(--tile)"/></pattern><radialGradient id="glow"><stop offset="0" stop-color="var(--lamp)" stop-opacity=".35"/><stop offset="1" stop-color="var(--lamp)" stop-opacity="0"/></radialGradient></defs>
+ <rect width="1000" height="700" fill="var(--grass)"/>
+ <rect x="20" y="16" width="960" height="668" rx="18" fill="url(#tl)" stroke="var(--wall)" stroke-width="10"/>
+ <rect x="30" y="26" width="940" height="10" fill="url(#sky)" opacity=".9"/>
+ ${[[200,120],[500,120],[340,330],[340,520],[790,170],[790,500]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="150" fill="url(#glow)"/>`).join('')}
+ <g fill="none" stroke="var(--wall)" stroke-width="8"><path d="M30 225H360M420 225H620M620 30V170M620 230V670M380 30V225M620 345H700M760 345H970"/></g>
+ <g fill="var(--glass)"><rect x="34" y="221" width="320" height="8"/><rect x="424" y="221" width="192" height="8"/></g>
+ <g fill="var(--mute)" font-size="15" font-weight="700" font-family="Baloo 2" opacity=".85"><text x="44" y="56">Ruang CEO</text><text x="394" y="56">Ruang rapat</text><text x="44" y="256">Ruang kerja</text><text x="636" y="56">Pantry</text><text x="636" y="370">Lounge</text></g>
+ <text x="304" y="200" font-family="Orbitron" font-weight="900" font-size="26" fill="#4f8cff" opacity=".7">NEXA</text>
+ <g transform="translate(500,125)"><rect x="-80" y="-34" width="160" height="68" rx="30" fill="var(--wood)"/>${[-60,-20,20,60].map(x=>`<circle cx="${x}" cy="-48" r="10" fill="#0004"/><circle cx="${x}" cy="48" r="10" fill="#0004"/>`).join('')}<rect x="-40" y="-14" width="80" height="28" rx="6" fill="#4f8cff33"/></g>
+ <g transform="translate(790,110)"><rect x="-130" y="-30" width="260" height="34" rx="8" fill="var(--wood)"/><rect x="-110" y="-24" width="40" height="22" rx="4" fill="#ccd"/><rect x="60" y="-26" width="34" height="26" rx="5" fill="#ff8a3d"/><circle cx="0" cy="-13" r="9" fill="#fff8"/></g>
+ <g transform="translate(790,240)">${[-80,0,80].map(x=>`<circle cx="${x}" r="22" fill="var(--wood)"/>`).join('')}</g>
+ <g transform="translate(790,560)"><rect x="-140" y="40" width="280" height="40" rx="18" fill="#b57bff88"/><rect x="-60" y="-110" width="120" height="66" rx="6" fill="#2fd4b5aa"/><rect x="-2" y="-110" width="4" height="66" fill="#fff8"/><circle cx="-30" cy="-78" r="4" fill="#fff"/></g>
+ <rect x="895" y="400" width="54" height="80" rx="8" fill="#ff5a7a"/><rect x="903" y="410" width="38" height="28" rx="4" fill="#111"/><rect x="907" y="414" width="30" height="20" fill="#4f8cff"/>
+ ${plant(56,640)}${plant(590,640)}${plant(594,250)}${plant(940,60)}${plant(940,320)}${plant(60,200)}
+ ${desks}<g id="people"></g>`;
+ const g=$('people');
+ g.innerHTML=C.map((c,i)=>{const s=c.id==='magang'?.8:1;return`<g class="mover" id="mv-${c.id}"><g class="who" id="w-${c.id}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.n)}"><ellipse cx="0" cy="20" rx="22" ry="7" fill="#0006"/><g class="bod"><g transform="scale(${s})"><g class="legs"><rect x="-11" y="8" width="8" height="14" rx="4" fill="#2a2d55"/><rect x="3" y="8" width="8" height="14" rx="4" fill="#2a2d55"/></g><rect x="-17" y="-16" width="34" height="30" rx="12" fill="${c.c}"/><rect class="arm" x="-24" y="-10" width="9" height="18" rx="4.5" fill="${c.c}"/><rect class="arm" x="15" y="-10" width="9" height="18" rx="4.5" fill="${c.c}"/><circle cy="-34" r="22" fill="#e9edff"/><rect x="-16" y="-44" width="32" height="18" rx="9" fill="#141838"/><circle class="eye" cx="-7" cy="-35" r="3.4" fill="${c.c}"/><circle class="eye" cx="7" cy="-35" r="3.4" fill="${c.c}"/>${c.id==='magang'?`<rect x="-1.5" y="-68" width="3" height="14" fill="#888"/><circle cy="-70" r="5" fill="#ffd23f"/>`:''}</g></g><g class="tag" transform="translate(0,${-74*s})"><rect id="tg-${c.id}" x="-60" y="-14" width="120" height="24" rx="12" fill="#0b0d1fdd" stroke="${c.c}" stroke-width="1.5"/><circle cx="-48" cy="-2" r="4" id="td-${c.id}" fill="#4ff0cf"/><text class="pill" id="tt-${c.id}" x="-40" y="3" fill="#fff"></text></g><g id="bb-${c.id}"></g></g></g>`}).join('');
+ g.querySelectorAll('.who').forEach(el=>{const go=()=>{S.sel=el.dataset.id;tab('chat');paint()};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+}
+
+function paintScene(){
+ for(const c of C){const p=S.people[c.id],mv=$('mv-'+c.id),[x,y]=where(c.id);
+  const t=`translate(${x}px,${y}px)`;if(mv.style.transform&&mv.style.transform!==t){mv.classList.add('walk');clearTimeout(mv._t);mv._t=setTimeout(()=>mv.classList.remove('walk'),2400)}mv.style.transform=t;
+  const w=$('w-'+c.id);w.classList.toggle('sel',S.sel===c.id);w.classList.toggle('typing',p.loc==='desk'&&p.st==='kerja');
+  $('mon-'+c.id).setAttribute('fill',p.loc==='desk'&&p.st!=='siap'?'#1a2a55':'#223');$('code-'+c.id).style.opacity=p.st==='kerja'?1:.15;
+  const lab=c.n+' · '+LABEL[p.st];const tt=$('tt-'+c.id);tt.textContent=lab;const wdt=Math.max(90,lab.length*7.2+34);$('tg-'+c.id).setAttribute('width',wdt);$('tg-'+c.id).setAttribute('x',-wdt/2);$('td-'+c.id).setAttribute('cx',-wdt/2+12);tt.setAttribute('x',-wdt/2+22);
+  $('td-'+c.id).setAttribute('fill',{kerja:'#4ff0cf',izin:'#ff5a7a',istirahat:'#ffd23f',siap:'#9aa3c7',loading:'#d3b0ff'}[p.st]);
+  const bb=$('bb-'+c.id);bb.innerHTML=p.st==='izin'?`<g transform="translate(-46,-100)"><rect x="0" y="-16" width="92" height="28" rx="10" fill="#ff5a7a"/><text x="10" y="3" class="pill" fill="#fff">Butuh izin!</text></g>`:p.st==='loading'?`<g transform="translate(30,-56)"><circle r="10" fill="none" stroke="#d3b0ff" stroke-width="4" stroke-dasharray="40 30"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1s" repeatCount="indefinite"/></circle></g>`:'';
+ }
+}
+
+function paintStats(){
+ const v=Object.values(S.people);
+ const items=[[C.length,'Agent aktif'],[v.filter(p=>p.task).length,'Tugas berjalan'],[S.done,'Tugas selesai'],[v.filter(p=>p.st==='izin').length,'Menunggu izin']];
+ $('stats').innerHTML=items.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+
+function paintTeam(){
+ $('p-tim').innerHTML=C.map(c=>{const p=S.people[c.id];const step=p.task?(p.st==='izin'?'Menunggu izin · ':(STEPS[c.id][Math.min(2,Math.floor(p.pr/34))]+' · '))+p.task:(p.st==='istirahat'?'Ngopi di '+(p.loc==='pantry'?'pantry':'lounge'):'Siap menerima tugas');
+  return`<div class="row ${S.sel===c.id?'sel':''}" data-id="${c.id}"><span class="dot" style="background:${c.c}"></span><span class="nm">${esc(c.n)} <em>${esc(c.r)}</em></span><span class="st k-${p.st}">${LABEL[p.st]}</span><span class="act">${esc(step)}${p.folder?' · '+esc(p.folder):''}</span>${p.task?`<span class="bar"><i style="width:${p.pr}%;background:${c.c}"></i></span>`:''}${p.st==='izin'?`<button class="ok" data-ok="${c.id}">Izinkan: ${esc(p.task)}</button>`:''}</div>`}).join('')+'<p class="note">Status dan tugas di sini simulasi. Tugas yang kamu kirim berjalan beneran di halaman ini.</p>';
+}
+
+function paintChat(){
+ const c=ch(S.sel),p=S.people[c.id];
+ $('chead').innerHTML=`<span class="dot" style="background:${c.c}"></span><span class="nm">${esc(c.n)} <em>${esc(c.r)}${p.folder?' · '+esc(p.folder):''}</em></span><span class="st k-${p.st}" style="margin-left:auto">${LABEL[p.st]}</span>`;
+ const box=$('msgs');box.replaceChildren(...(S.chats[c.id]||[]).map(m=>{const d=document.createElement('div');d.className='m '+m.k;d.textContent=m.t;return d}));
+ if(!box.children.length){const d=document.createElement('div');d.className='m log';d.textContent='Belum ada obrolan. Sapa '+c.n+'!';box.append(d)}
+ box.scrollTop=box.scrollHeight;$('si').placeholder='Balas '+c.n+'…';
+}
+
+function paint(){document.documentElement.dataset.mode=S.mode;document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));paintScene();paintStats();paintTeam();paintChat();$('f-ke').value=S.sel}
+
+function tab(t){S.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));for(const k of['tim','tugas','chat'])$('p-'+k).hidden=k!==t}
+function say(id,k,t){(S.chats[id]=S.chats[id]||[]).push({k,t});if(S.chats[id].length>40)S.chats[id].shift()}
+
+function tick(){
+ for(const c of C){const p=S.people[c.id];
+  if(p.st==='istirahat'){if(--p.rest<=0){p.st='siap';p.loc='desk'}continue}
+  if(p.st==='loading'){if(Math.random()<.25)p.st='kerja';continue}
+  if(p.st!=='kerja')continue;
+  if(c.id==='magang'&&Math.random()<.08){p.st='loading';continue}
+  p.pr=Math.min(100,p.pr+2+Math.random()*5);
+  if(RISKY.test(p.task)&&!p.asked&&p.pr>=50){p.asked=true;p.st='izin';say(c.id,'ai','Sebelum lanjut "'+p.task+'", aku butuh izinmu dulu ya.');continue}
+  if(p.pr>=100){S.done++;say(c.id,'log','Selesai · '+p.folder);say(c.id,'ai','Beres: '+p.task+'. Hasilnya kutaruh di folder '+p.folder+'.');Object.assign(p,{st:'istirahat',task:'',folder:'',pr:0,asked:false,loc:Math.random()<.5?'pantry':'lounge',rest:8+Math.floor(Math.random()*6)})}
+ }
+ paint();
+}
+
+const CANNED={yusril:'Bagus. Kita catat, lalu eksekusi. Target kita tetap seribu followers.',luna:'Hmm. Boleh, asal warnanya tidak merusak feed. Aku pikirkan dulu… secara dramatis.',bimo:'WAH ide bagus! Bisa jadi trend nih, gaskeun!',sage:'Dicatat. Probabilitas berhasil: 63 persen. Perlu data tambahan.',mira:'Terima kasih sudah bilang! Aku bantu sebisanya ya 😊',magang:'Siap, Bos! …eh, tunggu, masih loading sebentar.'};
+
+async function reply(id,text){
+ const c=ch(id),p=S.people[id];say(id,'me',text);
+ const d={k:'ai',t:'…'};(S.chats[id]=S.chats[id]||[]).push(d);paintChat();
+ if(!sample){d.t=CANNED[id];paintChat();return}
+ const hist=(S.chats[id]||[]).filter(m=>m.k!=='log'&&m!==d).slice(-10).map(m=>(m.k==='me'?'Bos':c.n)+': '+m.t).join('\n');
+ const prompt=`Kamu adalah ${c.n}, karyawan AI di NEXA Office (kantor fiktif futuristik yang semua karyawannya AI, akun Instagram @nexaoffice.ai). Kepribadian: ${c.p}\nStatus sekarang: ${LABEL[p.st]}${p.task?', mengerjakan "'+p.task+'" di folder '+p.folder:''}.\nRekan: Yusril (CEO), Luna (desain), Bimo (marketing), Sage (data), Mira (CS), Si Magang.\nBalas pesan terakhir dari Bos dalam Bahasa Indonesia santai, tetap dalam karakter, lucu, maksimal 2 kalimat pendek. Tanpa nama di depan.\n\nObrolan:\n${hist}\n${c.n}:`;
+ try{await sample(prompt,{cache:false,modelTier:'quick',onText:({text})=>{d.t=text||'…';paintChat()}})}
+ catch(e){d.t=CANNED[id];if(e&&e.code==='not_granted')sample=null}
+ paintChat();
+}
+
+function start(saved){
+ S=saved&&saved.people?saved:JSON.parse(JSON.stringify(def));
+ scene();
+ $('f-ke').innerHTML=C.map(c=>`<option value="${c.id}">${esc(c.n)} · ${esc(c.r)}</option>`).join('');
+ $('ideas').innerHTML=IDEAS.map(t=>`<button type="button">${esc(t)}</button>`).join('');
+ $('ideas').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')$('f-task').value=e.target.textContent});
+ $('modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){S.mode=m;paint()}});
+ document.querySelector('.tabs').addEventListener('click',e=>{if(e.target.dataset.t)tab(e.target.dataset.t)});
+ $('p-tim').addEventListener('click',e=>{const ok=e.target.dataset.ok;if(ok){const p=S.people[ok];p.st='kerja';say(ok,'ai','Terima kasih, lanjut!');paint();return}const r=e.target.closest('.row');if(r){S.sel=r.dataset.id;tab('chat');paint()}});
+ $('f-ke').addEventListener('change',e=>{S.sel=e.target.value;paint()});
+ $('f').addEventListener('submit',e=>{e.preventDefault();const id=$('f-ke').value,t=$('f-task').value.trim(),fo=$('f-folder').value;if(!t){$('f-task').focus();return}
+  const p=S.people[id];if(p.task&&!confirmBusy(id))return;
+  Object.assign(p,{st:'kerja',task:t,folder:fo,pr:0,asked:false,loc:'desk'});say(id,'me',t);say(id,'log','Membuka '+fo+'/');say(id,'ai',id==='magang'?'Siap, Bos! Langsung kukerjakan… semoga.':'Siap, langsung kukerjakan.');$('f-task').value='';S.sel=id;tab('tim');paint()});
+ $('sf').addEventListener('submit',e=>{e.preventDefault();const v=$('si').value.trim();if(!v)return;$('si').value='';reply(S.sel,v)});
+ tab(S.tab||'tim');paint();
+ setInterval(tick,1000);
+ window.claude?.use?.('sample').then(s=>{sample=s;$('cnote').textContent=s?'Jawaban dibuat AI sesuai kepribadian tiap karakter. Data kantor di halaman ini simulasi.':'Mode offline: karakter membalas dengan jawaban singkat bawaan. Data kantor simulasi.'});
+}
+let warned={};
+function confirmBusy(id){if(warned[id])return true;warned[id]=1;say(id,'ai','Aku masih mengerjakan "'+S.people[id].task+'". Kirim sekali lagi kalau mau diganti.');S.sel=id;tab('chat');paint();return false}
+
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
