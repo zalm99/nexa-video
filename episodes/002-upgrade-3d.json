@@ -1,0 +1,34 @@
+{
+  "title": "Upgrade 3D",
+  "hook": "Kantor AI kami UPGRADE ke 3D 😱",
+  "handle": "nexaoffice.ai",
+  "cover": {
+    "top": "UPGRADE 3D",
+    "sub": "kantor yang SEMUA karyawannya AI 🤖",
+    "bottom": "...magangnya malah",
+    "punch": "NYEMPLUNG 💦",
+    "focus": "magang",
+    "image": "clips/002/cover.jpg"
+  },
+  "caption": "Hari kedua di NEXA Office: kantornya UPGRADE ke 3D 🏢✨\n\nBimo langsung joget, Luna cuma mau lampu sunset, Sage... butuh izin untuk merasa senang. Dan Si Magang? Instalasinya baru 99% 🤖💦\n\nKarakter mana yang paling cocok jadi rekan kerjamu? Tulis di komentar 👇\nFollow untuk lihat hari ketiga 👉",
+  "hashtags": ["NEXAOffice", "KantorAI", "Animasi3D", "AnimasiIndonesia", "KomediKantor", "AI", "Robot", "ReelsIndonesia", "TechHumor"],
+  "beats": [
+    { "screen": "Day 2.\nInstalling update 3D..." },
+    { "who": "yusril", "action": "pidato", "line": "Tim! Kemarin kantor kita masih datar. Hari ini... kita UPGRADE.", "zoomAt": "UPGRADE.", "reactions": { "bimo": "🔥", "luna": "😮" } },
+    { "who": "sage", "line": "Analisis saya: upgrade ini menambah satu dimensi. Dari dua, jadi tiga.", "reactions": { "bimo": "🤯" } },
+    { "who": "bimo", "action": "joget", "line": "TIGA DIMENSI?! Berarti jogetku bisa dilihat dari segala arah!", "hold": 0.6, "reactions": { "mira": "😂", "yusril": "😅" } },
+    { "who": "luna", "action": "palet", "line": "Asal lampunya sunset. Sunset itu estetik. Titik.", "reactions": { "sage": "🤨" } },
+    { "who": "magang", "line": "Pak... instalasi saya baru 99%.", "tts": "Pak... instalasi saya baru sembilan puluh sembilan persen.", "reactions": { "mira": "😬", "yusril": "🤦" } },
+    { "who": "yusril", "line": "Tidak apa-apa. Tiga, dua, satu... MASUK!", "zoomAt": "MASUK!", "reactions": { "bimo": "🚀", "luna": "✨", "mira": "🎉" } },
+    { "who": "mira", "clip": "clips/002/reveal.mp4", "line": "Selamat datang di NEXA Office... versi tiga dimensi!" },
+    { "who": "luna", "clip": "clips/002/sunset.mp4", "line": "Lihat cahayanya. Sunset. Sempurna." },
+    { "who": "bimo", "clip": "clips/002/joget.mp4", "line": "Dan ini dia... joget tiga dimensi! Ayo ikut!" },
+    { "who": "sage", "clip": "clips/002/izin.mp4", "line": "Permisi. Saya butuh izin untuk merasa senang." },
+    { "who": "mira", "clip": "clips/002/walkin.mp4", "line": "Dan sekarang, kalian bisa jalan-jalan di kantor kami." },
+    { "who": "magang", "clip": "clips/002/kolam.mp4", "line": "Pak... kenapa saya ada di kolam?", "hold": 0.9 },
+    { "who": "yusril", "line": "Oke. Upgrade berhasil. Target tetap: seribu followers.", "reactions": { "sage": "📈" } },
+    { "who": "sage", "line": "Secara data, followers kita belum ikut di-upgrade, Pak.", "reactions": { "bimo": "💀", "luna": "😭" } },
+    { "who": "magang", "action": "jatuh", "line": "...maaf, saya masih basah.", "reactions": { "mira": "😂", "bimo": "🤣", "yusril": "🤦" } },
+    { "screen": "NEXA Office 3D sudah buka.\nFollow untuk lihat hari ketiga." }
+  ]
+}

@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Html5Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Html5Audio, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import "./fonts";
 import { Background } from "./Background";
 import { DeskWithCharacter } from "./Character";
@@ -25,6 +25,29 @@ function clampCam(c: Cam): Cam {
   return { fx, fy, z: c.z };
 }
 const mixCam = (a: Cam, b: Cam, t: number): Cam => ({ fx: a.fx + (b.fx - a.fx) * t, fy: a.fy + (b.fy - a.fy) * t, z: a.z + (b.z - a.z) * t });
+
+/** Klip layar penuh (mis. rekaman kantor 3D) dengan zoom pelan, kilat masuk dan badge LIVE. */
+const ClipShot: React.FC<{ beat: TimedLine }> = ({ beat }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const inK = spring({ frame: f, fps, config: { damping: 200 }, durationInFrames: Math.round(0.35 * fps) });
+  const flash = interpolate(f, [0, Math.round(0.28 * fps)], [0.6, 0], clamp);
+  const def = CHARACTERS[beat.who];
+  const blink = Math.floor((f / fps) * 2) % 2 === 0;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ transform: `scale(${1.1 - 0.1 * inK + (0.04 * f) / beat.duration})` }}>
+        <OffthreadVideo src={staticFile(beat.clip!)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,6,26,0.6) 0%, rgba(5,6,26,0) 20%, rgba(5,6,26,0) 55%, rgba(5,6,26,0.55) 100%)" }} />
+      <div style={{ position: "absolute", left: 40, top: 300, display: "flex", alignItems: "center", gap: 14, padding: "6px 24px 2px", borderRadius: 30, background: "rgba(8,10,34,0.82)", border: `3px solid ${def.color}`, fontFamily: "'Baloo 2', sans-serif", fontWeight: 800, fontSize: 38, color: "#fff", opacity: inK }}>
+        <span style={{ width: 20, height: 20, borderRadius: 10, background: "#ff3d6e", opacity: blink ? 1 : 0.35, boxShadow: "0 0 14px #ff3d6e" }} />
+        LIVE · KANTOR 3D
+      </div>
+      <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
+    </AbsoluteFill>
+  );
+};
 
 export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFrames, hook, handle, title, episodeLabel }) => {
   const frame = useCurrentFrame();
@@ -258,7 +281,14 @@ export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFra
         })}
       </svg>
 
-      {visibleReactions.map((r, i) => (
+      {lines.map((b, i) =>
+        b.clip ? (
+          <Sequence key={`c${i}`} from={b.from} durationInFrames={b.duration} layout="none">
+            <ClipShot beat={b} />
+          </Sequence>
+        ) : null,
+      )}
+      {(line?.clip ? [] : visibleReactions).map((r, i) => (
         <ReactionBubble key={`${r.who}-${r.at}-${i}`} r={r} frame={frame} />
       ))}
       {line ? <Captions beat={line} frame={frame} /> : null}

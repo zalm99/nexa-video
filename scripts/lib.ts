@@ -60,6 +60,9 @@ export function loadEpisode(file: string): Episode {
     if (b.action && !ACTIONS.includes(b.action)) {
       throw new Error(`${file}: beat #${i + 1}: action "${b.action}" tidak dikenal (${ACTIONS.join(", ")})`);
     }
+    if (b.clip && !existsSync(path.join(PUBLIC, b.clip))) {
+      throw new Error(`${file}: beat #${i + 1}: klip "${b.clip}" tidak ada di public/ (rekam dulu dengan scripts/capture-3d.cjs)`);
+    }
     for (const who of Object.keys(b.reactions ?? {})) {
       if (!CHARACTER_IDS.includes(who as CharacterId)) throw new Error(`${file}: beat #${i + 1}: reactions untuk "${who}" tidak dikenal`);
     }

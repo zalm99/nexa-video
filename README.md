@@ -53,7 +53,7 @@ Satu episode = satu file JSON di `episodes/`:
 | `title` | Judul episode, tampil di cover dan di bawah hook. |
 | `hook` | (opsional) Judul besar di atas video. Muncul besar saat intro lalu menetap sebagai header. Kata berhuruf KAPITAL diberi warna kuning. |
 | `handle` | (opsional) Username Instagram tanpa `@`, ditampilkan di outro. |
-| `cover` | (opsional) Sampul yang memancing klik: `top` (teks besar), `sub`, `bottom`, `punch` (kotak merah), `focus` (karakter yang disorot), `fallen` (Si Magang terkapar), `reactions` (emoji kaget). Tanpa field ini, sampul berupa foto kantor biasa. |
+| `cover` | (opsional) Sampul yang memancing klik: `top` (teks besar), `sub`, `bottom`, `punch` (kotak merah), `focus` (karakter yang disorot), `fallen` (Si Magang terkapar), `reactions` (emoji kaget), `image` (gambar latar dari `public/`, mis. still kantor 3D, menggantikan adegan 2D). Tanpa field ini, sampul berupa foto kantor biasa. |
 | `caption`, `hashtags` | (opsional) Caption Instagram dan daftar hashtag tanpa `#`. |
 | `screen` | Teks layar penuh. Gaya otomatis: beat pertama = layar *boot*, beat terakhir = *outro* dengan logo dan tombol Follow. Bisa diatur lewat `"style": "boot" \| "card" \| "outro"` dan `"seconds"`. |
 | `who` | `yusril`, `luna`, `bimo`, `sage`, `mira`, atau `magang`. |
@@ -63,8 +63,20 @@ Satu episode = satu file JSON di `episodes/`:
 | `reactions` | (opsional) Emoji reaksi dari karakter lain, mis. `{ "bimo": "😂", "luna": "😭" }`. Muncul sebagai gelembung melayang + karakternya melompat kecil. |
 | `zoomAt` | (opsional) Kata yang memicu zoom dramatis ke wajah, kilat putih dan efek "dun dun". |
 | `hold` | (opsional) Jeda tambahan dalam detik setelah baris, mis. untuk memberi waktu joget. |
+| `clip` | (opsional) Video layar penuh (path relatif `public/`) yang tampil selama baris ini, mis. rekaman kantor 3D. Suara dan caption tetap jalan di atasnya, dengan badge "LIVE · KANTOR 3D". |
 
 `\n` di teks layar = pindah baris.
+
+## Klip dari kantor 3D
+
+Web app interaktif Kantor NEXA ada di `web/kantor/` (three.js, robot beranimasi). Dari situ klip 1080×1920 bisa direkam frame demi frame:
+
+```bash
+node scripts/capture-3d.cjs episodes/002-upgrade-3d.shots.json public/clips/002            # semua shot
+node scripts/capture-3d.cjs episodes/002-upgrade-3d.shots.json public/clips/002 kolam      # satu shot saja
+```
+
+Tiap shot di file `*.shots.json` berisi `mode` (siang/sunset/malam), `seconds`, `cam` (dua keyframe posisi `p` dan titik bidik `t`, plus `fov`), `people` (status dan lokasi tiap karakter), `labels` (label nama yang ditampilkan), dan `tp` (posisi bebas, mis. Si Magang di dalam kolam). Rekaman memakai renderer perangkat lunak, jadi butuh sekitar 1–1,5 detik per frame.
 
 ## Karakter & suara
 

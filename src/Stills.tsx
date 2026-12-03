@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, Img, staticFile } from "remotion";
 import "./fonts";
 import { Background } from "./Background";
 import { DeskWithCharacter } from "./Character";
@@ -49,6 +49,12 @@ const HookCover: React.FC<{ episode: string; hook: CoverHook }> = ({ episode, ho
 
   return (
     <AbsoluteFill style={{ background: "#05061a" }}>
+      {hook.image ? (
+        <>
+          <Img src={staticFile(hook.image)} style={{ position: "absolute", inset: 0, width: WIDTH, height: HEIGHT, objectFit: "cover" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(5,6,26,0.75) 0%, rgba(5,6,26,0.1) 32%, rgba(5,6,26,0.05) 60%, rgba(5,6,26,0.8) 100%)" }} />
+        </>
+      ) : (
       <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
         <defs>
           <radialGradient id="coverSpot" cx={fp.x / WIDTH} cy={fp.y / HEIGHT} r="0.55">
@@ -125,9 +131,10 @@ const HookCover: React.FC<{ episode: string; hook: CoverHook }> = ({ episode, ho
           );
         })}
       </svg>
+      )}
 
       {/* gelembung reaksi */}
-      {reactors.map(([id, emoji]) => {
+      {(hook.image ? [] : reactors).map(([id, emoji]) => {
         const d = CHARACTERS[id];
         // di samping kepala (ke arah tengah), supaya wajah kagetnya tetap terlihat
         const head = toScreen(d.x, d.y - 240 * d.scale);

@@ -27,6 +27,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ch=id=>C.find(c=>c.id===id);
 let sample=null,W3=null;
+const CAP=new URLSearchParams(location.search).has('cap');
 const paint=()=>{paintAll();W3&&W3.paintLabels()};
 
 function paintStats(){
@@ -209,7 +210,7 @@ function world(){
   const leg=x=>{const g=new T.Group();g.position.set(x,.42,0);rig.add(g);mk(new T.CapsuleGeometry(.1,.22,4,10),limb,0,-.2,0,g);mk(new T.SphereGeometry(.12,12,8),head,0,-.38,.05,g).scale.set(1,.6,1.4);return g};
   bots[c.id]={root,rig,torso,hd,eyes,arms:[arm(-.42),arm(.42)],legs:[leg(-.15),leg(.15)],scale:s,path:[],loc:null,face:0,blink:3+i,phase:i*1.3};
  });
- const modelPick=[];
+ const modelPick=[];let modelsOk;const modelsReady=new Promise(r=>modelsOk=r);
  function play(b,name,once){if(b.cur===name)return;const a=b.acts[name];if(!a)return;const prev=b.acts[b.cur];a.reset();a.setLoop(once?T.LoopOnce:T.LoopRepeat);a.clampWhenFinished=!!once;a.setEffectiveTimeScale(1);a.fadeIn(.35).play();if(prev)prev.fadeOut(.35);b.cur=name}
  const ROBOT=['/_blob/dcb44eed641fbe5ebe73bcbb37b0f00d','assets/robot.glb'];const loadRobot=(i,ok)=>new T.GLTFLoader().load(ROBOT[i],ok,undefined,e=>i+1<ROBOT.length?loadRobot(i+1,ok):console.warn('robot gagal dimuat',e));
  if(T.GLTFLoader&&T.SkeletonUtils)loadRobot(0,gl=>{
@@ -217,7 +218,7 @@ function world(){
   C.forEach(c=>{const b=bots[c.id],m=T.SkeletonUtils.clone(gl.scene);m.scale.setScalar(1.75*b.scale/h);
    m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.userData.id=c.id;o.frustumCulled=false;modelPick.push(o);
     const f=x=>{x=x.clone();if(x.name==='Main')x.color.set(c.c);else if(x.name==='Grey')x.color.set('#d4d8e6');x.roughness=.42;x.metalness=.12;return x};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});
-   b.root.add(m);b.rig.visible=false;b.model=m;b.mixer=new T.AnimationMixer(m);b.acts={};gl.animations.forEach(a=>b.acts[a.name]=b.mixer.clipAction(a));b.cur=null;play(b,'Idle')});
+   b.root.add(m);b.rig.visible=false;b.model=m;b.mixer=new T.AnimationMixer(m);b.acts={};gl.animations.forEach(a=>b.acts[a.name]=b.mixer.clipAction(a));b.cur=null;play(b,'Idle')});modelsOk(true);
  });
  const ring=new T.Mesh(new T.RingGeometry(.55,.68,40),new T.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.9,toneMapped:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
 
@@ -259,9 +260,9 @@ function world(){
  function resize(){const w=map.clientWidth,h=map.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?55:42;cam.updateProjectionMatrix()}
  const ro=new ResizeObserver(resize);ro.observe(map);resize();
 
- const clock=new T.Clock(),tmp=new T.Vector3();let t=0;
- function frame(){
-  const dt=Math.min(clock.getDelta(),.05);t+=dt;
+ const clock=new T.Clock(),tmp=new T.Vector3();let t=0,labOnly=null;
+ function frame(dtO){
+  const dt=dtO??Math.min(clock.getDelta(),.05);t+=dt;
   for(const c of C){const b=bots[c.id],p=S.people[c.id];
    if(b.lastSt!==p.st){if(b.lastSt==='kerja'&&p.st==='istirahat'){b.emote='ThumbsUp';b.emoteT=1.8}else if(b.lastSt==='izin'&&p.st==='kerja'){b.emote='Yes';b.emoteT=1.4}b.lastSt=p.st}
    if(b.emoteT>0)b.emoteT-=dt;
@@ -283,11 +284,11 @@ function world(){
     const st=walking?'Walking':b.emoteT>0?b.emote:p.st==='izin'?'Wave':p.st==='loading'?'No':seated&&p.st==='kerja'?'Sitting':lounge&&(c.id==='bimo'||c.id==='magang'||c.id==='luna')?'Dance':'Idle';
     play(b,st,st==='Sitting'||st==='ThumbsUp'||st==='Yes')}
    const mon=monitors[c.id];mon.mat.emissiveIntensity=scrBase*(seated&&p.st!=='siap'?1:.2);if(typing)mon.tex.offset.y=(mon.tex.offset.y+dt*.15)%1;
-   tmp.copy(pos).setY((b.model?(b.cur==='Sitting'?1.55:2.05):seated?1.75:2.05)*b.scale+(seated?0:.15));tmp.project(cam);const el=labs[c.id];
-   if(tmp.z>1||Math.abs(tmp.x)>1.2||Math.abs(tmp.y)>1.2)el.style.display='none';else{el.style.display='';el.style.transform=`translate(${(tmp.x+1)/2*map.clientWidth}px,${(1-tmp.y)/2*map.clientHeight}px) translate(-50%,-100%)`}
+   tmp.copy(pos).setY(pos.y+(b.model?(b.cur==='Sitting'?1.55:2.05):seated?1.75:2.05)*b.scale+(seated?0:.15));tmp.project(cam);const el=labs[c.id];
+   if((labOnly&&!labOnly.includes(c.id))||tmp.z>1||Math.abs(tmp.x)>1.2||Math.abs(tmp.y)>1.2)el.style.display='none';else{el.style.display='';el.style.transform=`translate(${(tmp.x+1)/2*map.clientWidth}px,${(1-tmp.y)/2*map.clientHeight}px) translate(-50%,-100%)`}
   }
   const sb=bots[S.sel].root.position;ring.position.set(sb.x,.03,sb.z);ring.scale.setScalar(1+Math.sin(t*4)*.06);
-  if(S.cam==='jalan'){const f=(keys.f?1:0)-(keys.b?1:0),turn=(keys.l?1:0)-(keys.r?1:0);yaw+=turn*dt*1.8;
+  if(S.cam==='cap'){}else if(S.cam==='jalan'){const f=(keys.f?1:0)-(keys.b?1:0),turn=(keys.l?1:0)-(keys.r?1:0);yaw+=turn*dt*1.8;
    if(fly){cam.position.lerp(fly.p,Math.min(1,dt*3));if(cam.position.distanceTo(fly.p)<.1)fly=null}
    else{cam.position.x+=-Math.sin(yaw)*f*dt*4;cam.position.z+=-Math.cos(yaw)*f*dt*4;cam.position.x=Math.max(-19.5,Math.min(19.5,cam.position.x));cam.position.z=Math.max(-13.5,Math.min(26,cam.position.z));cam.position.y=1.55}
    tmp.set(cam.position.x-Math.sin(yaw)*Math.cos(pitch),cam.position.y+Math.sin(pitch),cam.position.z-Math.cos(yaw)*Math.cos(pitch));cam.lookAt(tmp)}
@@ -295,14 +296,14 @@ function world(){
    if(S.cam==='ikuti'&&!fly){tmp.copy(sb).setY(1);const d=tmp.sub(ctl.target).multiplyScalar(Math.min(1,dt*4));ctl.target.add(d);cam.position.add(d)}
    if(fly){cam.position.lerp(fly.p,Math.min(1,dt*3));ctl.target.lerp(fly.t,Math.min(1,dt*3));if(cam.position.distanceTo(fly.p)<.15)fly=null}
    ctl.update()}
-  R.render(scene,cam);requestAnimationFrame(frame);
+  R.render(scene,cam);if(!CAP)requestAnimationFrame(()=>frame());
  }
  setMode(S.mode);$('load').remove();
- return{setMode,setCam,paintLabels,walking:id=>bots[id].path.length>0||bots[id].loc!==S.people[id].loc,start(){if(S.cam!=='overview')setCam(S.cam);requestAnimationFrame(frame)}};
+ return{setMode,setCam,paintLabels,walking:id=>bots[id].path.length>0||bots[id].loc!==S.people[id].loc,start(){if(CAP){S.cam='cap';ring.visible=false;window.__cap={ready:modelsReady,step:d=>frame(d),cam(p,q,fov){cam.position.set(...p);cam.lookAt(...q);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}},mode:setMode,set(pp){for(const id in pp){Object.assign(S.people[id],pp[id]);place(id);bots[id].lastSt=S.people[id].st}paintLabels()},labels(ids){labOnly=ids},tp(id,x,z,face,y=0){const b=bots[id];b.root.position.set(x,y,z);b.root.rotation.y=b.face=face;b.path=[];b.loc=S.people[id].loc}};return}if(S.cam!=='overview')setCam(S.cam);requestAnimationFrame(()=>frame())}};
 }
 
 function start(saved){
- S=saved&&saved.people?saved:JSON.parse(JSON.stringify(def));
+ S=saved&&saved.people?saved:JSON.parse(JSON.stringify(def));if(CAP)document.body.classList.add('cap');
  $('f-ke').innerHTML=C.map(c=>`<option value="${c.id}">${esc(c.n)} · ${esc(c.r)}</option>`).join('');
  $('ideas').innerHTML=IDEAS.map(t=>`<button type="button">${esc(t)}</button>`).join('');
  $('ideas').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')$('f-task').value=e.target.textContent});
@@ -319,7 +320,7 @@ function start(saved){
  try{if(!window.THREE||!THREE.OrbitControls)throw new Error('lib');W3=world()}
  catch(err){$('load').textContent='Tampilan 3D tidak bisa dimuat di perangkat ini. Panel tim tetap berjalan.';console.error(err)}
  tab(S.tab||'tim');paint();W3&&W3.start();
- setInterval(tick,1000);
+ if(!CAP)setInterval(tick,1000);
  window.claude?.use?.('sample').then(s=>{sample=s;if(!s)$('cnote').textContent='Mode offline: karakter membalas dengan jawaban singkat bawaan. Data kantor simulasi.'});
 }
 window.claude?.hot?.snapshot?.(()=>S);

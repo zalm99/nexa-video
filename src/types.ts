@@ -21,6 +21,8 @@ export type LineBeat = {
   zoomAt?: string;
   /** jeda tambahan setelah baris (detik), mis. untuk joget */
   hold?: number;
+  /** klip video layar penuh (relatif public/), mis. rekaman kantor 3D; dialog tampil di atasnya */
+  clip?: string;
 };
 export type EpisodeBeat = ScreenBeat | LineBeat;
 
@@ -40,6 +42,8 @@ export type CoverHook = {
   fallen?: boolean;
   /** emoji kaget dari karakter lain */
   reactions?: Partial<Record<CharacterId, string>>;
+  /** gambar latar (relatif public/) menggantikan adegan 2D, mis. still dari kantor 3D */
+  image?: string;
 };
 
 export type Episode = {
@@ -87,6 +91,7 @@ export type TimedLine = {
   /** amplitudo 0..1 per frame audio, untuk lip-sync */
   amps: number[];
   words: WordTiming[];
+  clip?: string;
 };
 
 export type TimedBeat = TimedScreen | TimedLine;

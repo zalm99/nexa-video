@@ -45,7 +45,7 @@ async function uploadKit(serveUrl: string, browserExecutable: string | null, id:
     console.log(`  📝 ${path.relative(ROOT, captionFile)}`);
   }
 }
-const MAX_SECONDS = 60;
+const MAX_SECONDS = 90;
 const sec = (x: number) => Math.round(x * FPS);
 
 /** Durasi kartu teks layar. Intro dibuat singkat (hook!), outro cukup lama untuk dibaca. */
@@ -127,6 +127,7 @@ async function main() {
       audio: a.audio,
       amps: a.amps,
       words,
+      clip: b.clip,
     });
     t += duration;
   });

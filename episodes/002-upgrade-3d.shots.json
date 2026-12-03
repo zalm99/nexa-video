@@ -1,0 +1,589 @@
+{
+ "reveal": {
+  "mode": "malam",
+  "seconds": 6,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "luna": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "bimo": {
+    "st": "izin",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "sage": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "mira": {
+    "st": "istirahat",
+    "loc": "pantry",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   },
+   "magang": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   }
+  },
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      2,
+      62,
+      58
+     ],
+     "t": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "p": [
+      24,
+      21,
+      29
+     ],
+     "t": [
+      -1,
+      0,
+      2
+     ]
+    }
+   ]
+  },
+  "labels": null
+ },
+ "sunset": {
+  "mode": "sunset",
+  "seconds": 6,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "luna": {
+    "st": "istirahat",
+    "loc": "lounge",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   },
+   "bimo": {
+    "st": "istirahat",
+    "loc": "lounge",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   },
+   "sage": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "mira": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "magang": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   }
+  },
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      31,
+      8,
+      31
+     ],
+     "t": [
+      6,
+      1,
+      3
+     ]
+    },
+    {
+     "p": [
+      25,
+      4.5,
+      21
+     ],
+     "t": [
+      10,
+      1.2,
+      5
+     ]
+    }
+   ]
+  },
+  "labels": [
+   "luna",
+   "bimo"
+  ]
+ },
+ "joget": {
+  "mode": "malam",
+  "seconds": 6,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "luna": {
+    "st": "istirahat",
+    "loc": "lounge",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   },
+   "bimo": {
+    "st": "istirahat",
+    "loc": "lounge",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   },
+   "sage": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "mira": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "magang": {
+    "st": "istirahat",
+    "loc": "lounge",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   }
+  },
+  "cam": {
+   "fov": 55,
+   "keys": [
+    {
+     "p": [
+      18.8,
+      2.8,
+      13.6
+     ],
+     "t": [
+      13,
+      1.1,
+      8.6
+     ]
+    },
+    {
+     "p": [
+      16.6,
+      2.1,
+      12.4
+     ],
+     "t": [
+      13.2,
+      1.0,
+      8.4
+     ]
+    }
+   ]
+  },
+  "labels": [
+   "bimo",
+   "luna",
+   "magang"
+  ]
+ },
+ "izin": {
+  "mode": "malam",
+  "seconds": 6,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "luna": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "bimo": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "sage": {
+    "st": "izin",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "mira": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "magang": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   }
+  },
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      0.5,
+      4.4,
+      7.5
+     ],
+     "t": [
+      -4,
+      1.3,
+      0.5
+     ]
+    },
+    {
+     "p": [
+      -1.6,
+      2.4,
+      3.9
+     ],
+     "t": [
+      -4,
+      1.35,
+      0.5
+     ]
+    }
+   ]
+  },
+  "labels": [
+   "sage"
+  ]
+ },
+ "walkin": {
+  "mode": "siang",
+  "seconds": 6.5,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "luna": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "bimo": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "sage": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "mira": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "magang": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   }
+  },
+  "cam": {
+   "fov": 62,
+   "keys": [
+    {
+     "p": [
+      3,
+      1.6,
+      22
+     ],
+     "t": [
+      3,
+      1.5,
+      10
+     ]
+    },
+    {
+     "p": [
+      2.2,
+      1.6,
+      7.5
+     ],
+     "t": [
+      -7,
+      1.2,
+      1.5
+     ]
+    }
+   ]
+  },
+  "labels": [
+   "bimo",
+   "sage",
+   "luna",
+   "magang",
+   "mira"
+  ]
+ },
+ "kolam": {
+  "mode": "malam",
+  "seconds": 6,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "luna": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "bimo": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "sage": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "mira": {
+    "st": "istirahat",
+    "loc": "kolam",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   },
+   "magang": {
+    "st": "loading",
+    "loc": "kolam",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   }
+  },
+  "tp": {
+   "magang": [
+    13,
+    19.6,
+    0.55,
+    -0.42
+   ]
+  },
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      19.5,
+      3.4,
+      27.5
+     ],
+     "t": [
+      13,
+      0.6,
+      19.6
+     ]
+    },
+    {
+     "p": [
+      15.8,
+      1.7,
+      23.4
+     ],
+     "t": [
+      13,
+      0.7,
+      19.6
+     ]
+    }
+   ]
+  },
+  "labels": [
+   "magang"
+  ]
+ },
+ "cover": {
+  "mode": "malam",
+  "seconds": 0.2,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "luna": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "bimo": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "sage": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   },
+   "mira": {
+    "st": "istirahat",
+    "loc": "kolam",
+    "task": "",
+    "folder": "",
+    "pr": 0,
+    "rest": 999
+   },
+   "magang": {
+    "st": "loading",
+    "loc": "kolam",
+    "task": "Upgrade 3D",
+    "folder": "nexa-3d",
+    "pr": 40
+   }
+  },
+  "tp": {
+   "magang": [
+    13,
+    19.6,
+    0.55,
+    -0.42
+   ]
+  },
+  "cam": {
+   "fov": 42,
+   "keys": [
+    {
+     "p": [
+      14.6,
+      1.35,
+      22.6
+     ],
+     "t": [
+      13,
+      0.55,
+      19.6
+     ]
+    },
+    {
+     "p": [
+      14.6,
+      1.35,
+      22.6
+     ],
+     "t": [
+      13,
+      0.55,
+      19.6
+     ]
+    }
+   ]
+  },
+  "labels": []
+ }
+}
