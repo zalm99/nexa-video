@@ -4,7 +4,7 @@ import "./fonts";
 import { Background } from "./Background";
 import { DeskWithCharacter } from "./Character";
 import { CHARACTERS, DRAW_ORDER, FALL_SPOT } from "./characters";
-import { ScreenCard, Subtitle } from "./Overlays";
+import { Captions, HookHeader, ReactionBubble, ScreenCard, type Reaction } from "./Overlays";
 import type { CharacterId, EpisodeProps, TimedBeat, TimedLine } from "./types";
 import { HEIGHT, WIDTH } from "./types";
 
@@ -16,14 +16,7 @@ const FOCUS_SCREEN_Y = 680;
 
 type Cam = { fx: number; fy: number; z: number };
 const WIDE: Cam = { fx: WIDTH / 2, fy: FOCUS_SCREEN_Y, z: 1 };
-
-function camFor(beat: TimedBeat | undefined): Cam {
-  if (!beat || beat.type === "screen") return WIDE;
-  const d = CHARACTERS[beat.who];
-  // saat jatuh, bidik tubuh yang terkapar di lantai (bukan kepala di kursi)
-  const fallOffset = beat.action === "jatuh" ? { x: FALL_SPOT.x * d.scale, y: (FALL_SPOT.y + 110) * d.scale } : { x: 0, y: 0 };
-  return { fx: d.x + fallOffset.x, fy: d.y - 120 * d.scale + fallOffset.y, z: 1.55 / Math.sqrt(d.scale) };
-}
+const LOGO_SHOT: Cam = { fx: WIDTH / 2, fy: 380, z: 1.9 };
 
 function clampCam(c: Cam): Cam {
   const halfW = WIDTH / 2 / c.z;
@@ -31,61 +24,120 @@ function clampCam(c: Cam): Cam {
   const fy = Math.min(SCENE_H - (HEIGHT - FOCUS_SCREEN_Y) / c.z, Math.max(FOCUS_SCREEN_Y / c.z, c.fy));
   return { fx, fy, z: c.z };
 }
+const mixCam = (a: Cam, b: Cam, t: number): Cam => ({ fx: a.fx + (b.fx - a.fx) * t, fy: a.fy + (b.fy - a.fy) * t, z: a.z + (b.z - a.z) * t });
 
-/** Bobot "sorotan" tiap karakter (0..1), berbaur halus antar baris dialog. */
-function speakerWeights(beats: TimedBeat[], frame: number) {
-  const w: Record<CharacterId, number> = { arden: 0, luna: 0, bimo: 0, sage: 0, mira: 0, magang: 0 };
-  for (const b of beats) {
-    if (b.type !== "line") continue;
-    const end = b.from + b.duration;
-    if (frame < b.from - 2 || frame > end + 10) continue;
-    const v = Math.min(interpolate(frame, [b.from, b.from + 10], [0, 1], clamp), interpolate(frame, [end - 4, end + 8], [1, 0], clamp));
-    w[b.who] = Math.max(w[b.who], v);
-  }
-  return w;
-}
-
-export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFrames }) => {
+export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFrames, hook, handle, title, episodeLabel }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const sec = (x: number) => Math.round(x * fps);
+  const t = frame / fps;
+  /** Waktu animasi berbasis 30 fps, supaya ritme napas/kedip tetap sama di fps berapa pun. */
+  const f30 = t * 30;
 
   const idx = Math.max(0, beats.findIndex((b) => frame >= b.from && frame < b.from + b.duration));
   const beat = beats[idx];
   const line = beat?.type === "line" ? beat : undefined;
+  const intro = beats[0]?.type === "screen" && beats[0].style === "boot" ? beats[0] : undefined;
+  const introEnd = intro ? intro.from + intro.duration : 0;
+  const outro = beats.find((b) => b.type === "screen" && b.style === "outro");
+  const lines = beats.filter((b): b is TimedLine => b.type === "line");
 
-  // ── Kamera: berpindah dengan pegas ke pembicara, lalu zoom pelan selama ia bicara
-  const prev = clampCam(camFor(beats[idx - 1]));
-  const target = clampCam(camFor(beat));
-  const move = beat ? spring({ frame: frame - beat.from, fps, config: { damping: 200 }, durationInFrames: 22 }) : 1;
-  const push = beat ? 1 + (line ? 0.06 : 0.025) * interpolate(frame, [beat.from, beat.from + beat.duration], [0, 1], clamp) : 1;
-  const cam = clampCam({
-    fx: prev.fx + (target.fx - prev.fx) * move,
-    fy: prev.fy + (target.fy - prev.fy) * move,
-    z: (prev.z + (target.z - prev.z) * move) * push,
-  });
-  const camTransform = `translate(${WIDTH / 2 - cam.fx * cam.z} ${FOCUS_SCREEN_Y - cam.fy * cam.z}) scale(${cam.z})`;
+  // ── Si Magang: jatuh, lalu tetap terkapar sampai akhir
+  const fallBeat = lines.find((b) => b.who === "magang" && b.action === "jatuh");
+  const impactFrame = fallBeat ? fallBeat.from + sec(0.2) : -1;
+  const fall = fallBeat && frame >= fallBeat.from ? spring({ frame: frame - fallBeat.from - sec(0.05), fps, config: { damping: 8, stiffness: 140, mass: 0.7 } }) : 0;
+  const isFallen = (b: TimedBeat) => !!fallBeat && b.type === "line" && b.who === "magang" && b.from >= fallBeat.from;
 
-  // ── Sorotan, arah tengok, ketik
-  const weights = speakerWeights(beats, frame);
-  const spotlight = Math.max(...Object.values(weights));
-  const activeLines = beats.filter((b): b is TimedLine => b.type === "line" && frame >= b.from && frame < b.from + b.duration + 10);
-
-  const ampOf = (id: CharacterId) => {
-    const b = activeLines.find((l) => l.who === id);
-    if (!b) return 0;
-    const i = frame - b.audioFrom;
-    return i >= 0 && i < b.amps.length ? b.amps[i] : 0;
+  // ── Kamera
+  const camRaw = (b: TimedBeat | undefined, f: number): Cam => {
+    if (!b) return WIDE;
+    if (b.type === "screen") {
+      if (b.style === "boot") {
+        const k = spring({ frame: f - b.from - sec(0.45), fps, config: { damping: 200 }, durationInFrames: sec(1.7) });
+        return mixCam(LOGO_SHOT, WIDE, k);
+      }
+      return WIDE;
+    }
+    const d = CHARACTERS[b.who];
+    let cam: Cam = { fx: d.x, fy: d.y - 120 * d.scale, z: 1.55 / Math.sqrt(d.scale) };
+    if (isFallen(b)) cam = { fx: d.x + FALL_SPOT.x * d.scale, fy: d.y + (FALL_SPOT.y + 110) * d.scale, z: cam.z };
+    // zoom pelan selama bicara
+    cam.z *= 1 + 0.07 * interpolate(f, [b.from, b.from + b.duration], [0, 1], clamp);
+    // zoom dramatis ke wajah pada kata tertentu
+    if (b.zoomAt !== undefined) {
+      const at = b.audioFrom + sec(b.zoomAt);
+      const punch = spring({ frame: f - at, fps, config: { damping: 15, stiffness: 170 } });
+      cam = { fx: cam.fx + d.holoSide * 90 * d.scale * punch, fy: cam.fy - 70 * d.scale * punch, z: cam.z * (1 + 0.3 * punch) };
+    }
+    return clampCam(cam);
   };
-
-  const fallBeat = beats.find((b): b is TimedLine => b.type === "line" && b.who === "magang" && b.action === "jatuh");
-  let fall = 0;
-  if (fallBeat && frame >= fallBeat.from) {
-    const down = spring({ frame: frame - fallBeat.from - 4, fps, config: { damping: 8, stiffness: 140, mass: 0.7 } });
-    const end = fallBeat.from + fallBeat.duration;
-    const up = interpolate(frame, [end + 12, end + 32], [1, 0], clamp);
-    fall = down * up;
+  const prevCam = idx > 0 ? camRaw(beats[idx - 1], beat.from) : beat?.type === "screen" ? WIDE : LOGO_SHOT;
+  const move = beat ? spring({ frame: frame - beat.from, fps, config: { damping: 200 }, durationInFrames: sec(0.45) }) : 1;
+  let cam = mixCam(prevCam, camRaw(beat, frame), beat?.type === "screen" && beat.style === "boot" ? 1 : move);
+  // gerak "handheld" halus supaya tidak terasa kaku
+  cam = { ...cam, fx: cam.fx + Math.sin(t * 0.8) * 5 + Math.sin(t * 1.9) * 2, fy: cam.fy + Math.cos(t * 0.6) * 4 };
+  // guncangan saat GUBRAK
+  if (fallBeat && frame >= impactFrame && frame < impactFrame + sec(0.55)) {
+    const k = 1 - (frame - impactFrame) / sec(0.55);
+    cam = { ...cam, fx: cam.fx + (Math.sin(t * 90) * 16 * k) / cam.z, fy: cam.fy + (Math.cos(t * 77) * 12 * k) / cam.z };
   }
-  const impactFrame = fallBeat ? fallBeat.from + 12 : -1;
+  cam = clampCam(cam);
+  const camTransform = `translate(${WIDTH / 2 - cam.fx * cam.z} ${FOCUS_SCREEN_Y - cam.fy * cam.z}) scale(${cam.z})`;
+  const toScreen = (x: number, y: number) => ({ x: WIDTH / 2 + (x - cam.fx) * cam.z, y: FOCUS_SCREEN_Y + (y - cam.fy) * cam.z });
+
+  // ── Sorotan per karakter (0..1), berbaur halus antar baris
+  const weights: Record<CharacterId, number> = { yusril: 0, luna: 0, bimo: 0, sage: 0, mira: 0, magang: 0 };
+  for (const b of lines) {
+    const end = b.from + b.duration;
+    if (frame < b.from - 2 || frame > end + sec(0.3)) continue;
+    const v = Math.min(interpolate(frame, [b.from, b.from + sec(0.25)], [0, 1], clamp), interpolate(frame, [end - sec(0.1), end + sec(0.25)], [1, 0], clamp));
+    weights[b.who] = Math.max(weights[b.who], v);
+  }
+  const spotlight = Math.max(...Object.values(weights));
+
+  // ── Intro: karyawan menyala satu per satu
+  const powerOnAt = (i: number) => (intro ? intro.from + sec(0.75 + i * 0.22) : -1);
+  const powerOf = (i: number) => (intro ? interpolate(frame, [powerOnAt(i), powerOnAt(i) + sec(0.3)], [0, 1], clamp) : 1);
+  const powered = DRAW_ORDER.filter((_, i) => frame >= powerOnAt(i) + sec(0.3)).length;
+
+  // ── Reaksi emoji
+  const reactions: Reaction[] = [];
+  for (const b of lines) {
+    const base = b.action === "jatuh" ? impactFrame + sec(0.15) : b.audioFrom + sec(Math.max(0.5, (b.audioFrames / fps) * 0.6));
+    Object.entries(b.reactions).forEach(([who, emoji], k) => {
+      reactions.push({ who: who as CharacterId, emoji: emoji!, at: base + sec(k * 0.18), x: 0, y: 0 });
+    });
+  }
+  const reactOf = (id: CharacterId) => {
+    const r = reactions.find((x) => x.who === id && frame >= x.at && frame < x.at + sec(0.5));
+    return r ? (frame - r.at) / sec(0.5) : 0;
+  };
+  const headPos = (id: CharacterId) => {
+    const d = CHARACTERS[id];
+    if (id === "magang" && fall > 0.5) return { x: d.x + (FALL_SPOT.x - 110) * d.scale, y: d.y + 120 * d.scale };
+    return { x: d.x, y: d.y - 330 * d.scale };
+  };
+  const visibleReactions = reactions
+    .filter((r) => frame >= r.at && frame < r.at + sec(1.6))
+    .map((r, i) => {
+      const h = headPos(r.who);
+      const p = toScreen(h.x, h.y);
+      return { ...r, x: Math.min(900, Math.max(110, p.x)), y: Math.min(1020, Math.max(420, p.y)) + (i % 2) * 30 };
+    });
+
+  // ── Aksi per karakter
+  const actionState = (id: CharacterId) => {
+    const b = lines.find((l) => l.who === id && l.action && frame >= l.from && frame < l.from + l.duration + sec(0.3));
+    if (!b || !b.action) return { action: null, actionW: 0, actionT: 0 };
+    const end = b.from + b.duration;
+    if (b.action === "jatuh") {
+      const w = interpolate(frame, [b.from, b.from + sec(0.1), b.from + sec(0.5), b.from + sec(0.8)], [0, 1, 1, 0], clamp);
+      return { action: b.action, actionW: w, actionT: (frame - b.from) / fps };
+    }
+    const start = b.audioFrom - sec(0.15);
+    const w = Math.min(interpolate(frame, [start, start + sec(0.25)], [0, 1], clamp), interpolate(frame, [end - sec(0.2), end + sec(0.15)], [1, 0], clamp));
+    return { action: b.action, actionW: w, actionT: Math.max(0, (frame - start) / fps) };
+  };
 
   return (
     <AbsoluteFill style={{ background: "#05061a" }}>
@@ -108,18 +160,23 @@ export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFra
             <rect x={-200} y={-200} width={WIDTH + 400} height={SCENE_H + 400} fill="#fff" />
             {DRAW_ORDER.map((id) => {
               const d = CHARACTERS[id];
+              const fx = id === "magang" ? fall : 0;
               return weights[id] > 0 ? (
-                <ellipse key={id} cx={d.x + (id === "magang" ? fall * FALL_SPOT.x * d.scale : 0)} cy={d.y - 90 * d.scale + (id === "magang" ? fall * FALL_SPOT.y * d.scale : 0)} rx={300 * d.scale} ry={360 * d.scale} fill="url(#hole)" opacity={weights[id]} />
+                <ellipse key={id} cx={d.x + fx * FALL_SPOT.x * d.scale} cy={d.y - 90 * d.scale + fx * FALL_SPOT.y * d.scale} rx={300 * d.scale} ry={360 * d.scale} fill="url(#hole)" opacity={weights[id]} />
               ) : null;
             })}
           </mask>
+          <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
+            <stop offset="0.6" stopColor="#000" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.55" />
+          </radialGradient>
         </defs>
 
         <g transform={camTransform}>
           <Background camX={(cam.fx - WIDTH / 2) / (WIDTH / 2)} />
           <rect x={0} y={HEIGHT} width={WIDTH} height={SCENE_H - HEIGHT} fill="#05071a" />
 
-          {DRAW_ORDER.map((id) => {
+          {DRAW_ORDER.map((id, i) => {
             const d = CHARACTERS[id];
             const self = weights[id];
             let look = 0;
@@ -130,21 +187,25 @@ export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFra
               look += weights[other] * Math.max(-1, Math.min(1, (o.x - d.x) / 320));
               attention = Math.max(attention, weights[other]);
             }
-            // ketika tidak ada yang bicara, sesekali melirik ke sekitar
-            const idleGlance = Math.sin(frame / 70 + d.seed) > 0.85 ? Math.sin(d.seed) * 0.5 : 0;
+            const idleGlance = Math.sin(f30 / 70 + d.seed) > 0.85 ? Math.sin(d.seed) * 0.5 : 0;
             look = look * (1 - self) + idleGlance * (1 - attention) * (1 - self);
+            const speakingLine = lines.find((l) => l.who === id && frame >= l.audioFrom && frame < l.audioFrom + l.amps.length);
+            const amp = speakingLine ? speakingLine.amps[frame - speakingLine.audioFrom] : 0;
             return (
               <DeskWithCharacter
                 key={id}
                 def={d}
                 state={{
-                  frame,
+                  frame: f30,
                   speaking: self,
-                  amp: ampOf(id),
+                  amp,
                   lookX: look,
-                  typing: Math.max(0, 1 - self) * (1 - 0.6 * attention),
+                  typing: powerOf(i) * Math.max(0, 1 - self) * (1 - 0.6 * attention),
                   fall: id === "magang" ? fall : 0,
-                  loading: id === "magang" && fall > 0.5 && !!line && line.who === "magang",
+                  loading: id === "magang" && fall > 0.5 && line?.who === "magang" && line.action === "jatuh",
+                  power: powerOf(i),
+                  ...actionState(id),
+                  react: reactOf(id),
                 }}
               />
             );
@@ -158,74 +219,118 @@ export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFra
             const w = weights[id];
             if (w <= 0) return null;
             const d = CHARACTERS[id];
-            const x = d.x + (id === "magang" ? fall * FALL_SPOT.x * d.scale : 0);
+            const fx = id === "magang" ? fall : 0;
+            const x = d.x + fx * FALL_SPOT.x * d.scale;
             const drop = interpolate(w, [0, 1], [0.3, 1]);
-            const bottom = d.y + (60 + (id === "magang" ? fall * 200 : 0)) * d.scale;
-            const top = 0;
-            const yEnd = top + (bottom - top) * drop;
+            const yEnd = (d.y + (60 + fx * 200) * d.scale) * drop;
             const spread = (d.deskWidth * 0.62 + 30) * d.scale;
             return (
               <g key={id} opacity={w} style={{ mixBlendMode: "screen" }}>
-                <polygon points={`${x - 34},${top} ${x + 34},${top} ${x + spread},${yEnd} ${x - spread},${yEnd}`} fill="url(#cone)" />
-                <ellipse cx={x} cy={d.y + (10 + (id === "magang" ? fall * 250 : 0)) * d.scale} rx={spread * 1.1} ry={70 * d.scale} fill="url(#pool)" opacity={drop} />
+                <polygon points={`${x - 34},0 ${x + 34},0 ${x + spread},${yEnd} ${x - spread},${yEnd}`} fill="url(#cone)" />
+                <ellipse cx={x} cy={d.y + (10 + fx * 250) * d.scale} rx={spread * 1.1} ry={70 * d.scale} fill="url(#pool)" opacity={drop} />
                 <ellipse cx={x} cy={d.y - 200 * d.scale} rx={190 * d.scale} ry={200 * d.scale} fill={d.color} opacity={0.12} />
-                <rect x={x - 48} y={top} width={96} height={18} rx={6} fill="#2a2f6a" />
-                <rect x={x - 38} y={top + 14} width={76} height={6} rx={3} fill="#fff6e0" />
+                <rect x={x - 48} y={0} width={96} height={18} rx={6} fill="#2a2f6a" />
+                <rect x={x - 38} y={14} width={76} height={6} rx={3} fill="#fff6e0" />
               </g>
             );
           })}
 
           {/* efek komik saat Si Magang jatuh */}
-          {fallBeat && frame >= impactFrame && frame < impactFrame + 30 ? (
+          {fallBeat && frame >= impactFrame && frame < impactFrame + sec(0.9) ? (
             <g
               transform={`translate(${CHARACTERS.magang.x + 60} ${CHARACTERS.magang.y + 110}) rotate(-12) scale(${spring({ frame: frame - impactFrame, fps, config: { damping: 9 } })})`}
-              opacity={interpolate(frame, [impactFrame + 20, impactFrame + 30], [1, 0], clamp)}
+              opacity={interpolate(frame, [impactFrame + sec(0.65), impactFrame + sec(0.9)], [1, 0], clamp)}
             >
-              <text textAnchor="middle" fontFamily="'Baloo 2', sans-serif" fontWeight={800} fontSize={74} fill="#ffd23f" stroke="#0b0e26" strokeWidth={10} paintOrder="stroke">
+              <text textAnchor="middle" fontFamily="'Baloo 2', sans-serif" fontWeight={800} fontSize={78} fill="#ffd23f" stroke="#0b0e26" strokeWidth={10} paintOrder="stroke">
                 GUBRAK!
               </text>
             </g>
           ) : null}
         </g>
 
-        {/* vinyet */}
-        <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
-          <stop offset="0.6" stopColor="#000" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.55" />
-        </radialGradient>
         <rect width={WIDTH} height={HEIGHT} fill="url(#vignette)" />
+        {/* kilat putih singkat saat zoom dramatis */}
+        {lines.map((b, i) => {
+          if (b.zoomAt === undefined) return null;
+          const at = b.audioFrom + sec(b.zoomAt);
+          const o = interpolate(frame, [at, at + sec(0.05), at + sec(0.3)], [0, 0.35, 0], clamp);
+          return o > 0 ? <rect key={i} width={WIDTH} height={HEIGHT} fill="#fff" opacity={o} /> : null;
+        })}
       </svg>
 
-      {line ? <Subtitle beat={line} frame={frame} /> : null}
+      {visibleReactions.map((r, i) => (
+        <ReactionBubble key={`${r.who}-${r.at}-${i}`} r={r} frame={frame} />
+      ))}
+      {line ? <Captions beat={line} frame={frame} /> : null}
+      {hook ? <HookHeader hook={hook} label={episodeLabel} title={title} frame={frame} introEnd={introEnd || sec(1)} outroFrom={outro?.from ?? durationInFrames} /> : null}
       {beats.map((b, i) =>
-        b.type === "screen" && frame >= b.from && frame < b.from + b.duration ? <ScreenCard key={i} beat={b} frame={frame} /> : null,
+        b.type === "screen" && frame >= b.from && frame < b.from + b.duration ? <ScreenCard key={i} beat={b} frame={frame} handle={handle} powered={powered} /> : null,
       )}
 
       {/* ── Audio */}
-      {beats.map((b, i) =>
-        b.type === "line" ? (
-          <Sequence key={`v${i}`} from={b.audioFrom} durationInFrames={b.audioFrames + 6} layout="none">
-            <Html5Audio src={staticFile(b.audio)} />
-          </Sequence>
-        ) : sfx.blip ? (
-          <Sequence key={`s${i}`} from={b.from + 4} durationInFrames={15} layout="none">
-            <Html5Audio src={staticFile(sfx.blip)} volume={0.5} />
-          </Sequence>
-        ) : null,
-      )}
-      {fallBeat && sfx.thud ? (
-        <Sequence from={impactFrame - 2} durationInFrames={20} layout="none">
-          <Html5Audio src={staticFile(sfx.thud)} volume={0.9} />
+      {lines.map((b, i) => (
+        <Sequence key={`v${i}`} from={b.audioFrom} durationInFrames={b.audioFrames + sec(0.1)} layout="none">
+          <Html5Audio src={staticFile(b.audio)} />
         </Sequence>
+      ))}
+      {sfx ? (
+        <>
+          {/* wuss saat kamera berpindah ke pembicara lain */}
+          {lines.map((b, i) => {
+            const prev = beats[beats.indexOf(b) - 1];
+            if (prev?.type === "line" && prev.who === b.who) return null;
+            return (
+              <Sequence key={`w${i}`} from={Math.max(0, b.from - sec(0.08))} durationInFrames={sec(0.5)} layout="none">
+                <Html5Audio src={staticFile(sfx.whoosh)} volume={0.22} />
+              </Sequence>
+            );
+          })}
+          {intro
+            ? DRAW_ORDER.map((_, i) => (
+                <Sequence key={`b${i}`} from={powerOnAt(i)} durationInFrames={sec(0.35)} layout="none">
+                  <Html5Audio src={staticFile(sfx.blip)} volume={0.28} playbackRate={1 + i * 0.06} />
+                </Sequence>
+              ))
+            : null}
+          {reactions.map((r, i) => (
+            <Sequence key={`p${i}`} from={r.at} durationInFrames={sec(0.15)} layout="none">
+              <Html5Audio src={staticFile(sfx.pop)} volume={0.45} />
+            </Sequence>
+          ))}
+          {lines.map((b, i) =>
+            b.zoomAt !== undefined ? (
+              <Sequence key={`s${i}`} from={b.audioFrom + sec(b.zoomAt) - sec(0.02)} durationInFrames={sec(1.1)} layout="none">
+                <Html5Audio src={staticFile(sfx.sting)} volume={0.7} />
+              </Sequence>
+            ) : null,
+          )}
+          {lines.map((b, i) =>
+            b.action === "pidato" || b.action === "palet" || b.action === "joget" ? (
+              <Sequence key={`k${i}`} from={b.audioFrom} durationInFrames={sec(0.9)} layout="none">
+                <Html5Audio src={staticFile(sfx.sparkle)} volume={0.5} />
+              </Sequence>
+            ) : null,
+          )}
+          {outro ? (
+            <Sequence from={outro.from + sec(0.1)} durationInFrames={sec(0.9)} layout="none">
+              <Html5Audio src={staticFile(sfx.sparkle)} volume={0.6} />
+            </Sequence>
+          ) : null}
+          {fallBeat ? (
+            <Sequence from={impactFrame - sec(0.03)} durationInFrames={sec(0.6)} layout="none">
+              <Html5Audio src={staticFile(sfx.thud)} volume={0.9} />
+            </Sequence>
+          ) : null}
+        </>
       ) : null}
       {music ? (
         <Html5Audio
           src={staticFile(music)}
           loop
           volume={(f) => {
-            const talking = beats.some((b) => b.type === "line" && f >= b.audioFrom - 4 && f < b.audioFrom + b.audioFrames + 4);
-            const fade = Math.min(interpolate(f, [0, 20], [0, 1], clamp), interpolate(f, [durationInFrames - 30, durationInFrames], [1, 0], clamp));
-            return (talking ? 0.06 : 0.16) * fade;
+            const talking = lines.some((b) => f >= b.audioFrom - sec(0.1) && f < b.audioFrom + b.audioFrames + sec(0.1));
+            const fade = Math.min(interpolate(f, [0, sec(0.3)], [0, 1], clamp), interpolate(f, [durationInFrames - sec(1), durationInFrames], [1, 0], clamp));
+            return (talking ? 0.09 : 0.22) * fade;
           }}
         />
       ) : null}

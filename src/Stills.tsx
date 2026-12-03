@@ -29,6 +29,11 @@ export const Cover: React.FC<CoverProps> = ({ episode, title, tagline }) => (
               typing: 0.3,
               fall: 0,
               loading: false,
+              power: 1,
+              action: null,
+              actionW: 0,
+              actionT: 0,
+              react: 0,
             }}
           />
         ))}

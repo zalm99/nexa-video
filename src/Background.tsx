@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { random, useCurrentFrame } from "remotion";
+import { random, useCurrentFrame, useVideoConfig } from "remotion";
 
 const W = 1080;
 const WIN_TOP = 150;
@@ -76,7 +76,8 @@ const SkylineLayer: React.FC<{ layer: number; color: string; offsetX: number; fr
 
 /** Latar kantor; camX dipakai untuk paralaks skyline (−1..1). */
 export const Background: React.FC<{ camX: number }> = ({ camX }) => {
-  const frame = useCurrentFrame();
+  // waktu animasi berbasis 30 fps supaya kecepatan kedip/kerlip sama di fps berapa pun
+  const frame = (useCurrentFrame() * 30) / useVideoConfig().fps;
   const stars = useMemo(
     () =>
       new Array(70).fill(0).map((_, i) => ({

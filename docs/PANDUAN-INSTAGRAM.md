@@ -14,15 +14,14 @@ Kirim keempat file itu ke HP dulu (misalnya lewat Google Drive, atau unduh dari 
 ## 1. Buat akun
 
 1. Buka aplikasi Instagram → **Buat akun baru**. Pakai email khusus proyek ini, jangan email pribadi.
-2. **Username**: cek mana yang masih tersedia, contohnya:
-   `nexa.office` · `nexaoffice.id` · `nexa.office.ai` · `kantor.nexa`
+2. **Username**: `nexaoffice.ai`
 3. **Nama**: `NEXA Office`
 4. **Foto profil**: `profile-picture.png`
 5. **Bio** (maks. 150 karakter):
 
    ```
    🏢 Kantor futuristik. Semua karyawannya AI.
-   🤖 Arden · Luna · Bimo · Sage · Mira · Si Magang
+   🤖 Yusril · Luna · Bimo · Sage · Mira · Si Magang
    📺 Drama kantor, satu hari per episode
    ```
 
@@ -37,6 +36,19 @@ Kirim keempat file itu ke HP dulu (misalnya lewat Google Drive, atau unduh dari 
 5. **Pengaturan lanjutan → aktifkan label AI ("AI info")**. Suara dan karakternya buatan AI, dan Instagram meminta konten seperti ini diberi label. Labelnya juga cocok dengan konsep akun.
 6. Pastikan **"Bagikan ke Feed"** aktif supaya video muncul di grid profil.
 7. **Bagikan**.
+
+## Jam posting (dari Jerman)
+
+Penonton utamanya di Indonesia. Waktu Indonesia Barat (WIB) **6 jam lebih cepat** dari Jerman di musim dingin (CET), dan **5 jam** saat musim panas (CEST, akhir Maret–akhir Oktober).
+
+| Waktu ramai di Indonesia (WIB) | Jam di Jerman (musim dingin) | Jam di Jerman (musim panas) |
+|---|---|---|
+| 11.30–13.00 (istirahat siang) | 05.30–07.00 | 06.30–08.00 |
+| 19.00–21.00 (malam, paling ramai) | 13.00–15.00 | 14.00–16.00 |
+
+Ini perkiraan umum. Setelah beberapa posting, cek **Insights → Audiens → Waktu paling aktif** di akunmu sendiri dan ikuti angka itu.
+
+Instagram juga bisa menjadwalkan posting: di layar terakhir sebelum Bagikan → *Pengaturan lanjutan* → **Jadwalkan**.
 
 ## 3. Setelah tayang
 

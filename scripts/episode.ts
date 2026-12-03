@@ -8,7 +8,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
-import { FPS, type Episode, type EpisodeProps, type TimedBeat } from "../src/types.ts";
+import { FPS, type Episode, type EpisodeProps, type TimedBeat, type WordTiming } from "../src/types.ts";
 import { ensureAudioAssets } from "./audio-assets.ts";
 import { ROOT, ensureDir, loadEpisode } from "./lib.ts";
 import { episodeAudio } from "./tts.ts";
@@ -44,14 +44,39 @@ async function uploadKit(serveUrl: string, browserExecutable: string | null, id:
     console.log(`  📝 ${path.relative(ROOT, captionFile)}`);
   }
 }
-const MAX_SECONDS = 40;
+const MAX_SECONDS = 60;
+const sec = (x: number) => Math.round(x * FPS);
 
-/** Durasi kartu teks layar: cukup untuk efek ketik + waktu baca. */
+/** Durasi kartu teks layar. Intro dibuat singkat (hook!), outro cukup lama untuk dibaca. */
 function screenFrames(text: string, style: string, seconds?: number) {
-  if (seconds) return Math.round(seconds * FPS);
-  const typing = text.length * 1.3; // frame
-  const read = style === "outro" ? 2.4 * FPS : 1.3 * FPS;
-  return Math.round(typing + read + 10);
+  if (seconds) return sec(seconds);
+  if (style === "boot") return sec(2.6);
+  if (style === "outro") return sec(1.0 + text.length * 0.025 + 2.2);
+  return sec(text.length * 0.04 + 1.4);
+}
+
+/**
+ * Pasangkan waktu kata dari teks yang diucapkan (tts) ke kata di subtitle.
+ * Jumlah kata sama → 1:1; berbeda → dibagi proporsional per panjang kata.
+ */
+function displayWords(line: string, spoken: WordTiming[], seconds: number): WordTiming[] {
+  const shown = line.split(/\s+/).filter(Boolean);
+  if (spoken.length === shown.length) return shown.map((w, i) => ({ ...spoken[i], w }));
+  const start = spoken[0]?.start ?? 0;
+  const end = spoken[spoken.length - 1]?.end ?? seconds;
+  const total = shown.reduce((n, w) => n + w.length + 1, 0);
+  let acc = 0;
+  return shown.map((w) => {
+    const s0 = start + ((end - start) * acc) / total;
+    acc += w.length + 1;
+    return { w, start: s0, end: start + ((end - start) * acc) / total };
+  });
+}
+
+function wordTime(words: WordTiming[], token: string | undefined): number | undefined {
+  if (!token) return undefined;
+  const norm = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return words.find((w) => norm(w.w) === norm(token))?.start;
 }
 
 async function main() {
@@ -81,27 +106,31 @@ async function main() {
       return;
     }
     const a = audio[i]!;
-    // jeda sebelum bicara: kamera sempat bergerak; adegan jatuh butuh waktu lebih lama
-    const lead = b.action === "jatuh" ? 26 : 14;
-    const tail = 10;
+    // jeda sebelum bicara: kamera sempat tiba; adegan jatuh butuh waktu untuk jatuh dulu
+    const lead = sec(b.action === "jatuh" ? 0.8 : 0.3);
+    const tail = sec(0.25 + (b.hold ?? 0));
     const audioFrames = Math.ceil(a.seconds * FPS);
     const duration = lead + audioFrames + tail;
+    const words = displayWords(b.line, a.words, a.seconds);
     beats.push({
       type: "line",
       who: b.who,
       text: b.line,
       action: b.action,
+      reactions: b.reactions ?? {},
+      zoomAt: wordTime(words, b.zoomAt),
       from: t,
       duration,
       audioFrom: t + lead,
       audioFrames,
       audio: a.audio,
       amps: a.amps,
+      words,
     });
     t += duration;
   });
 
-  // Durasi mengikuti dialog, dijaga di rentang 15–40 detik
+  // Durasi mengikuti dialog; minimal 15 detik
   const minFrames = MIN_SECONDS * FPS;
   const last = beats[beats.length - 1];
   if (t < minFrames) {
@@ -110,20 +139,24 @@ async function main() {
   }
   const seconds = t / FPS;
   for (const b of beats) {
-    const label = b.type === "screen" ? `[layar] ${b.text.replace(/\n/g, " ")}` : `${b.who}: ${b.text}`;
+    const label = b.type === "screen" ? `[layar] ${b.text.replace(/\n/g, " ")}` : `${b.who}${b.action ? ` (${b.action})` : ""}: ${b.text}`;
     console.log(`  ${(b.from / FPS).toFixed(2).padStart(6)}s  ${label}`);
   }
-  console.log(`  total ${seconds.toFixed(2)} detik`);
+  console.log(`  total ${seconds.toFixed(2)} detik @ ${FPS} fps`);
   if (seconds > MAX_SECONDS) {
     console.warn(`  ⚠ lebih dari ${MAX_SECONDS} detik; pertimbangkan memendekkan dialog.`);
   }
 
+  const num = id.match(/^(\d+)/)?.[1];
   const props: EpisodeProps = {
     title: ep.title,
+    hook: ep.hook ?? null,
+    handle: ep.handle ?? null,
+    episodeLabel: num ? `EP. ${String(Number(num)).padStart(2, "0")}` : "NEXA",
     beats,
     durationInFrames: t,
     music: assets.music,
-    sfx: { thud: assets.thud, blip: assets.blip },
+    sfx: assets.sfx,
   };
 
   console.log("\n3/3 Render");
@@ -141,7 +174,7 @@ async function main() {
     const dir = path.join(ROOT, "out", `${id}-stills`);
     ensureDir(dir);
     for (const [i, b] of beats.entries()) {
-      const frame = b.type === "line" ? Math.min(b.from + b.duration - 12, b.audioFrom + Math.floor(b.audioFrames * 0.5)) : b.from + b.duration - 15;
+      const frame = b.type === "line" ? b.audioFrom + Math.floor(b.audioFrames * 0.75) : b.style === "outro" ? b.from + b.duration - 5 : b.from + Math.floor(b.duration * 0.55);
       const output = path.join(dir, `${String(i + 1).padStart(2, "0")}-${b.type === "line" ? b.who : "layar"}.png`);
       await renderStill({ serveUrl, composition, inputProps: props, frame, output, browserExecutable });
       console.log(`  🖼  ${path.relative(ROOT, output)} (frame ${frame})`);

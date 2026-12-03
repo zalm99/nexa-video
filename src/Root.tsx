@@ -7,10 +7,13 @@ import { FPS, HEIGHT, WIDTH, type EpisodeProps } from "./types";
 /** Props contoh untuk Remotion Studio; render sungguhan memakai `npm run episode`. */
 const preview: EpisodeProps = {
   title: "Pratinjau",
-  durationInFrames: 120,
+  hook: "Kantor yang SEMUA karyawannya AI 🤖",
+  handle: null,
+  episodeLabel: "EP. 00",
+  durationInFrames: 4 * FPS,
   music: null,
-  sfx: { thud: null, blip: null },
-  beats: [{ type: "screen", text: "Day 0.\nPreview...", style: "boot", from: 0, duration: 120 }],
+  sfx: null,
+  beats: [{ type: "screen", text: "Day 0.\nPreview...", style: "boot", from: 0, duration: 4 * FPS }],
 };
 
 const coverPreview: CoverProps = { episode: "EP. 01", title: "Hari Pertama", tagline: "Kantor yang semua karyawannya AI" };

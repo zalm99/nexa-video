@@ -1,11 +1,12 @@
 /**
- * Buat audio per baris dialog (dengan cache) + amplitudo per frame untuk lip-sync.
+ * Buat audio per baris dialog (dengan cache), amplitudo per frame untuk lip-sync,
+ * dan waktu per kata untuk caption.
  *   npm run tts -- episodes/001-hari-pertama.json
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { FPS, type CharacterId, type Episode } from "../src/types.ts";
+import { FPS, type CharacterId, type Episode, type WordTiming } from "../src/types.ts";
 import {
   TTS_DIR,
   ensureVoicesInAccount,
@@ -16,6 +17,7 @@ import {
   run,
   synthesize,
   writeAtomic,
+  type Alignment,
   type VoiceConfig,
 } from "./lib.ts";
 
@@ -24,7 +26,11 @@ export type LineAudio = {
   audio: string;
   seconds: number;
   amps: number[];
+  /** waktu per kata dari teks yang diucapkan */
+  words: WordTiming[];
 };
+
+type Meta = { fps: number; seconds: number; amps: number[]; words: WordTiming[] };
 
 const SAMPLE_RATE = 16000;
 
@@ -44,9 +50,42 @@ async function analyse(mp3: string): Promise<{ seconds: number; amps: number[] }
   const ref = sorted[Math.floor(sorted.length * 0.95)] || 1;
   const gate = ref * 0.12;
   const amps = raw.map((r) => (r < gate ? 0 : Math.min(1, (r - gate) / (ref - gate))));
-  // sedikit dihaluskan supaya mulut tidak bergetar
-  const smooth = amps.map((a, i) => 0.25 * (amps[i - 1] ?? a) + 0.5 * a + 0.25 * (amps[i + 1] ?? a));
+  // dihaluskan (jendela ~70 ms) supaya mulut tidak bergetar
+  const k = Math.max(1, Math.round(FPS / 30));
+  const smooth = amps.map((_, i) => {
+    let sum = 0;
+    let n = 0;
+    for (let j = i - k; j <= i + k; j++) {
+      if (amps[j] === undefined) continue;
+      const w = k + 1 - Math.abs(j - i);
+      sum += amps[j] * w;
+      n += w;
+    }
+    return sum / n;
+  });
   return { seconds: samples.length / SAMPLE_RATE, amps: smooth.map((a) => Math.round(a * 1000) / 1000) };
+}
+
+/** Gabungkan timestamp per karakter menjadi timestamp per kata. */
+function wordsFrom(al: Alignment): WordTiming[] {
+  const words: WordTiming[] = [];
+  let cur: WordTiming | null = null;
+  al.characters.forEach((ch, i) => {
+    if (/\s/.test(ch)) {
+      if (cur) words.push(cur);
+      cur = null;
+      return;
+    }
+    const s = al.character_start_times_seconds[i];
+    const e = al.character_end_times_seconds[i];
+    if (!cur) cur = { w: ch, start: s, end: e };
+    else {
+      cur.w += ch;
+      cur.end = e;
+    }
+  });
+  if (cur) words.push(cur);
+  return words.map((w) => ({ w: w.w, start: Math.round(w.start * 1000) / 1000, end: Math.round(w.end * 1000) / 1000 }));
 }
 
 /** Nama file cache: berubah kalau voice, setelan, model atau teks berubah. */
@@ -58,6 +97,7 @@ function cacheName(cfg: VoiceConfig, who: CharacterId, text: string) {
     voice: v.voice_id,
     settings: v.settings,
     pitch: v.pitch_semitones ?? 0,
+    timestamps: true,
     text,
   })}`;
 }
@@ -66,15 +106,17 @@ export async function lineAudio(cfg: VoiceConfig, who: CharacterId, text: string
   const v = cfg.voices[who];
   const name = cacheName(cfg, who, text);
   const mp3 = path.join(TTS_DIR, `${name}.mp3`);
-  const meta = path.join(TTS_DIR, `${name}.json`);
+  const metaFile = path.join(TTS_DIR, `${name}.json`);
 
-  if (exists(mp3) && exists(meta)) {
+  if (exists(mp3) && exists(metaFile)) {
     console.log(`  ✓ cache   ${who.padEnd(6)} "${text}"`);
   } else {
     console.log(`  ⇣ ElevenLabs ${who.padEnd(6)} "${text}" (${text.length} karakter)`);
-    let audio = await synthesize(cfg, who, text);
+    const { audio: raw, alignment } = await synthesize(cfg, who, text);
+    let audio = raw;
     const semis = v.pitch_semitones ?? 0;
     if (semis) {
+      // rubberband mengubah nada tanpa mengubah tempo, jadi timestamp tetap berlaku
       audio = await run(
         "ffmpeg",
         ["-v", "error", "-i", "pipe:0", "-af", `rubberband=pitch=${2 ** (semis / 12)}:formant=preserved`, "-b:a", "128k", "-f", "mp3", "pipe:1"],
@@ -82,10 +124,16 @@ export async function lineAudio(cfg: VoiceConfig, who: CharacterId, text: string
       );
     }
     writeAtomic(mp3, audio);
-    writeAtomic(meta, JSON.stringify(await analyse(mp3)));
+    const meta: Meta = { fps: FPS, ...(await analyse(mp3)), words: wordsFrom(alignment) };
+    writeAtomic(metaFile, JSON.stringify(meta));
   }
-  const { seconds, amps } = JSON.parse(readFileSync(meta, "utf8"));
-  return { audio: `tts/${name}.mp3`, seconds, amps };
+  let meta = JSON.parse(readFileSync(metaFile, "utf8")) as Meta;
+  if (meta.fps !== FPS) {
+    // fps berubah: hitung ulang amplitudo dari mp3 yang sama, tanpa memanggil API
+    meta = { ...meta, fps: FPS, ...(await analyse(mp3)) };
+    writeAtomic(metaFile, JSON.stringify(meta));
+  }
+  return { audio: `tts/${name}.mp3`, seconds: meta.seconds, amps: meta.amps, words: meta.words };
 }
 
 /** Buat audio untuk semua baris; hasil sejajar dengan episode.beats (null untuk teks layar). */

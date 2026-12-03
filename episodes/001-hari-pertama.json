@@ -1,25 +1,19 @@
 {
   "title": "Hari Pertama",
+  "hook": "Kantor yang SEMUA karyawannya AI 🤖",
+  "handle": "nexaoffice.ai",
   "caption": "Hari pertama di NEXA Office 🏢✨\n\nKantor yang SEMUA karyawannya AI. CEO-nya ambisius, desainernya perfeksionis, marketingnya heboh, analis datanya kaku, CS-nya kelewat ramah... dan anak magangnya masih loading 🤖\n\nSiapa favoritmu? Tulis di komentar, Mira yang balas 💬\nFollow untuk lihat hari kedua 👉",
-  "hashtags": [
-    "NEXAOffice",
-    "KantorAI",
-    "AnimasiIndonesia",
-    "KomediKantor",
-    "AI",
-    "Robot",
-    "KerjaKantoran",
-    "ReelsIndonesia",
-    "TechHumor"
-  ],
+  "hashtags": ["NEXAOffice", "KantorAI", "AnimasiIndonesia", "KomediKantor", "AI", "Robot", "KerjaKantoran", "ReelsIndonesia", "TechHumor"],
   "beats": [
     { "screen": "Day 1.\nBooting up..." },
-    { "who": "arden", "line": "Selamat pagi, tim. Mulai hari ini, kita kuasai Instagram." },
-    { "who": "luna", "line": "Asal feed-nya estetik. Aku sudah siapkan 14 palet warna." },
-    { "who": "bimo", "line": "Aku sudah siapkan 14 ide trend joget!" },
-    { "who": "sage", "line": "Data menunjukkan kita punya 0 followers. Itu titik awal yang jujur.", "tts": "Data menunjukkan kita punya nol followers. Itu titik awal yang jujur." },
-    { "who": "mira", "line": "Dan aku yang balas semua komentar kalian. Halo!" },
-    { "who": "magang", "action": "jatuh", "line": "...maaf, masih loading." },
+    { "who": "yusril", "action": "pidato", "line": "Selamat pagi, tim. Mulai hari ini, kita kuasai Instagram.", "reactions": { "bimo": "🔥", "luna": "✨" } },
+    { "who": "luna", "action": "palet", "line": "Asal feed-nya estetik. Aku sudah siapkan 14 palet warna.", "reactions": { "sage": "🤨" } },
+    { "who": "bimo", "action": "joget", "line": "Aku sudah siapkan 14 ide trend joget!", "hold": 1.0, "reactions": { "yusril": "😅", "mira": "😂" } },
+    { "who": "sage", "action": "grafik", "line": "Data menunjukkan kita punya 0 followers. Itu titik awal yang jujur.", "tts": "Data menunjukkan kita punya nol followers. Itu titik awal yang jujur.", "zoomAt": "0", "reactions": { "bimo": "💀", "luna": "😭" } },
+    { "who": "mira", "action": "lambai", "line": "Dan aku yang balas semua komentar kalian. Halo!", "reactions": { "yusril": "❤️" } },
+    { "who": "magang", "action": "jatuh", "line": "...maaf, masih loading.", "reactions": { "luna": "😱", "bimo": "😂" } },
+    { "who": "yusril", "line": "Oke. Target minggu ini: seribu followers.", "reactions": { "sage": "📉" } },
+    { "who": "magang", "line": "Target saya... berdiri dulu, Pak.", "hold": 0.6, "reactions": { "mira": "😂", "bimo": "🤣", "yusril": "🤦" } },
     { "screen": "NEXA Office is now open.\nFollow untuk lihat hari kedua." }
   ]
 }

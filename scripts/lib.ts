@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EnvHttpProxyAgent, setGlobalDispatcher } from "undici";
-import type { CharacterId, Episode } from "../src/types.ts";
+import type { Action, CharacterId, Episode } from "../src/types.ts";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const PUBLIC = path.join(ROOT, "public");
@@ -38,7 +38,8 @@ export type VoiceConfig = {
   >;
 };
 
-export const CHARACTER_IDS: CharacterId[] = ["arden", "luna", "bimo", "sage", "mira", "magang"];
+export const CHARACTER_IDS: CharacterId[] = ["yusril", "luna", "bimo", "sage", "mira", "magang"];
+export const ACTIONS: Action[] = ["pidato", "palet", "joget", "grafik", "lambai", "jatuh"];
 
 export function loadVoices(): VoiceConfig {
   return JSON.parse(readFileSync(path.join(ROOT, "config/voices.json"), "utf8"));
@@ -55,6 +56,12 @@ export function loadEpisode(file: string): Episode {
       throw new Error(
         `${file}: beat #${i + 1} harus {"screen": "..."} atau {"who": <${CHARACTER_IDS.join("|")}>, "line": "..."}`,
       );
+    }
+    if (b.action && !ACTIONS.includes(b.action)) {
+      throw new Error(`${file}: beat #${i + 1}: action "${b.action}" tidak dikenal (${ACTIONS.join(", ")})`);
+    }
+    for (const who of Object.keys(b.reactions ?? {})) {
+      if (!CHARACTER_IDS.includes(who as CharacterId)) throw new Error(`${file}: beat #${i + 1}: reactions untuk "${who}" tidak dikenal`);
     }
   });
   return ep;
@@ -144,21 +151,29 @@ export async function ensureVoicesInAccount(cfg: VoiceConfig) {
   }
 }
 
+export type Alignment = {
+  characters: string[];
+  character_start_times_seconds: number[];
+  character_end_times_seconds: number[];
+};
+
+/** TTS + timestamp per karakter (untuk caption yang pas dengan suara). */
 export async function synthesize(
   cfg: VoiceConfig,
   who: CharacterId,
   text: string,
-): Promise<Buffer> {
+): Promise<{ audio: Buffer; alignment: Alignment }> {
   const v = cfg.voices[who];
   const res = await eleven(
-    `/v1/text-to-speech/${v.voice_id}?output_format=${encodeURIComponent(cfg.output_format)}`,
+    `/v1/text-to-speech/${v.voice_id}/with-timestamps?output_format=${encodeURIComponent(cfg.output_format)}`,
     {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "audio/mpeg" },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ text, model_id: cfg.model_id, voice_settings: v.settings }),
     },
   );
-  return Buffer.from(await res.arrayBuffer());
+  const data = (await res.json()) as { audio_base64: string; alignment: Alignment };
+  return { audio: Buffer.from(data.audio_base64, "base64"), alignment: data.alignment };
 }
 
 export function exists(file: string) {

@@ -1,6 +1,6 @@
 # NEXA Office · Generator Reels
 
-Video Reels Instagram (9:16, 1080×1920, 30 fps) untuk **NEXA Office**, kantor fiktif futuristik yang semua karyawannya AI.
+Video Reels Instagram (9:16, 1080×1920, 60 fps) untuk **NEXA Office**, kantor fiktif futuristik yang semua karyawannya AI.
 Dibuat dengan [Remotion](https://www.remotion.dev/) dan suara dari ElevenLabs.
 
 ## Satu perintah
@@ -13,7 +13,7 @@ npm run episode -- episodes/001-hari-pertama.json
 Perintah ini akan:
 
 1. **Membuat suara** tiap baris dialog lewat ElevenLabs (model `eleven_multilingual_v2`, mendukung Bahasa Indonesia).
-2. **Menyusun timeline**: durasi mengikuti panjang dialog (dijaga minimal 15 detik; ada peringatan kalau lebih dari 40 detik).
+2. **Menyusun timeline**: durasi mengikuti panjang dialog (minimal 15 detik; ada peringatan kalau lebih dari 60 detik).
 3. **Merender** ke `out/<nama-episode>.mp4`.
 4. **Membuat kit upload**: `out/<nama>-cover.png` (cover Reels), `out/<nama>-caption.txt` (dari field `caption` + `hashtags`), dan `out/profile-picture.png`.
 
@@ -35,10 +35,13 @@ Satu episode = satu file JSON di `episodes/`:
 ```json
 {
   "title": "Hari Pertama",
+  "hook": "Kantor yang SEMUA karyawannya AI 🤖",
+  "handle": "nexaoffice.ai",
   "beats": [
     { "screen": "Day 1.\nBooting up..." },
-    { "who": "arden", "line": "Selamat pagi, tim." },
-    { "who": "sage", "line": "Kita punya 0 followers.", "tts": "Kita punya nol followers." },
+    { "who": "yusril", "action": "pidato", "line": "Selamat pagi, tim.", "reactions": { "bimo": "🔥" } },
+    { "who": "sage", "action": "grafik", "line": "Kita punya 0 followers.", "tts": "Kita punya nol followers.", "zoomAt": "0" },
+    { "who": "bimo", "action": "joget", "line": "Ayo joget!", "hold": 1.0 },
     { "who": "magang", "action": "jatuh", "line": "...maaf, masih loading." },
     { "screen": "NEXA Office is now open.\nFollow untuk lihat hari kedua." }
   ]
@@ -47,13 +50,18 @@ Satu episode = satu file JSON di `episodes/`:
 
 | Field | Keterangan |
 |---|---|
-| `title` | Judul episode, juga tampil di cover. |
+| `title` | Judul episode, tampil di cover dan di bawah hook. |
+| `hook` | (opsional) Judul besar di atas video. Muncul besar saat intro lalu menetap sebagai header. Kata berhuruf KAPITAL diberi warna kuning. |
+| `handle` | (opsional) Username Instagram tanpa `@`, ditampilkan di outro. |
 | `caption`, `hashtags` | (opsional) Caption Instagram dan daftar hashtag tanpa `#`. |
 | `screen` | Teks layar penuh. Gaya otomatis: beat pertama = layar *boot*, beat terakhir = *outro* dengan logo dan tombol Follow. Bisa diatur lewat `"style": "boot" \| "card" \| "outro"` dan `"seconds"`. |
-| `who` | `arden`, `luna`, `bimo`, `sage`, `mira`, atau `magang`. |
-| `line` | Teks dialog, tampil sebagai subtitle. |
+| `who` | `yusril`, `luna`, `bimo`, `sage`, `mira`, atau `magang`. |
+| `line` | Teks dialog, tampil sebagai caption 1–3 kata yang sinkron dengan suara. Angka otomatis berwarna kuning. |
 | `tts` | (opsional) Teks yang diucapkan kalau berbeda dari subtitle, misalnya angka yang harus dibaca dengan cara tertentu. |
-| `action` | (opsional) `"jatuh"`: karakter jatuh dari kursi, dengan efek "GUBRAK!" dan cincin loading. |
+| `action` | (opsional) Aksi saat bicara: `pidato` (kepalan tangan + kilau), `palet` (pamer 14 palet warna di layar hologram), `joget` (menari), `grafik` (grafik followers nol di layar hologram), `lambai` (melambai), `jatuh` (jatuh dari kursi dengan "GUBRAK!", lalu tetap terkapar). |
+| `reactions` | (opsional) Emoji reaksi dari karakter lain, mis. `{ "bimo": "😂", "luna": "😭" }`. Muncul sebagai gelembung melayang + karakternya melompat kecil. |
+| `zoomAt` | (opsional) Kata yang memicu zoom dramatis ke wajah, kilat putih dan efek "dun dun". |
+| `hold` | (opsional) Jeda tambahan dalam detik setelah baris, mis. untuk memberi waktu joget. |
 
 `\n` di teks layar = pindah baris.
 
@@ -61,7 +69,7 @@ Satu episode = satu file JSON di `episodes/`:
 
 | Karakter | Peran | Warna | Suara (voice library ElevenLabs) |
 |---|---|---|---|
-| Arden | CEO | `#4f8cff` | Mizani: bariton dalam, tegas |
+| Yusril | CEO | `#4f8cff` | Mizani: bariton dalam, tegas |
 | Luna | Lead Designer | `#b57bff` | Nilasari: wanita berkelas, dibuat lebih dramatis |
 | Bimo | Marketing | `#ff8a3d` | Pratama: pria muda energik |
 | Sage | Data Analyst | `#aab6cc` | Mahaputra: datar, kaku, tenang |
@@ -88,17 +96,20 @@ Folder ini ikut di-commit supaya cache tetap ada di mesin lain.
 config/voices.json     pilihan voice_id + setelan suara
 episodes/*.json        naskah episode
 scripts/episode.ts     perintah utama: suara → timeline → render
-scripts/tts.ts         ElevenLabs + cache + amplitudo per frame (lip-sync)
+scripts/tts.ts         ElevenLabs (dengan timestamp per kata) + cache + amplitudo per frame (lip-sync)
 scripts/audio-assets.ts  musik latar & efek suara (disintesis sendiri, bebas lisensi)
-src/                   adegan Remotion: kantor, karakter, kamera, subtitle
+src/                   adegan Remotion: kantor, karakter, kamera, caption, overlay
 public/tts/            cache audio dialog
 out/                   hasil MP4
 ```
 
 ## Animasi
 
+- **Hook di 2 detik pertama**: kamera menukik dari logo NEXA ke kantor, para karyawan "menyala" satu per satu, dan judul hook muncul besar lalu menetap sebagai header.
 - Karakter bernapas, berkedip dengan ritme masing-masing, dan mengetik di keyboard saat diam.
-- Saat seseorang bicara: kamera zoom pelan ke pembicara, lampu sorot turun ke mejanya, kantor lain meredup, karakter lain menoleh ke arahnya, dan pembicara bergestur.
+- Saat seseorang bicara: kamera pindah ke pembicara lalu zoom pelan, lampu sorot turun ke mejanya, kantor lain meredup, dan karakter lain menoleh ke arahnya.
+- Aksi per baris (pidato, palet, joget, grafik, lambai, jatuh) dan reaksi emoji dari karakter lain.
 - Mulut bergerak mengikuti amplitudo audio (lip-sync sederhana).
-- Subtitle besar dengan nama dan warna khas pembicara; kata menyala mengikuti suara.
-- Musik pad synthwave pelan yang otomatis mengecil saat ada dialog.
+- Caption gaya Reels: 1–3 kata, sinkron per kata lewat timestamp ElevenLabs, dan kata yang sedang diucapkan menyala dengan warna pembicara.
+- Kamera "handheld" halus, guncangan saat jatuh, zoom dramatis + kilat putih.
+- Efek suara (wuss, pop, dun-dun, kilau, gedebuk) dan beat lo-fi 96 BPM yang otomatis mengecil saat ada dialog. Semuanya disintesis sendiri, jadi bebas lisensi.
