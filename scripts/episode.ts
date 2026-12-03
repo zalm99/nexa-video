@@ -2,17 +2,48 @@
  * Satu perintah: suara → timeline → render MP4.
  *   npm run episode -- episodes/001-hari-pertama.json
  *   npm run episode -- episodes/001-hari-pertama.json --stills   (pratinjau PNG per beat, cepat)
+ *   npm run episode -- episodes/001-hari-pertama.json --kit      (hanya cover + caption + foto profil)
  */
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
-import { FPS, type EpisodeProps, type TimedBeat } from "../src/types.ts";
+import { FPS, type Episode, type EpisodeProps, type TimedBeat } from "../src/types.ts";
 import { ensureAudioAssets } from "./audio-assets.ts";
 import { ROOT, ensureDir, loadEpisode } from "./lib.ts";
 import { episodeAudio } from "./tts.ts";
 
 const MIN_SECONDS = 15;
+
+/** Bahan unggahan Instagram: cover Reels, foto profil, dan caption siap tempel. */
+async function uploadKit(serveUrl: string, browserExecutable: string | null, id: string, ep: Episode) {
+  const out = path.join(ROOT, "out");
+  ensureDir(out);
+  const num = id.match(/^(\d+)/)?.[1];
+  const coverProps = {
+    episode: num ? `EP. ${String(Number(num)).padStart(2, "0")}` : "NEXA OFFICE",
+    title: ep.title,
+    tagline: "Kantor yang semua karyawannya AI",
+  };
+  const cover = await selectComposition({ serveUrl, id: "Cover", inputProps: coverProps, browserExecutable });
+  const coverFile = path.join(out, `${id}-cover.png`);
+  await renderStill({ serveUrl, composition: cover, inputProps: coverProps, output: coverFile, browserExecutable });
+  console.log(`  🖼  ${path.relative(ROOT, coverFile)}`);
+
+  const profileFile = path.join(out, "profile-picture.png");
+  if (!existsSync(profileFile)) {
+    const profile = await selectComposition({ serveUrl, id: "ProfilePicture", inputProps: {}, browserExecutable });
+    await renderStill({ serveUrl, composition: profile, inputProps: {}, output: profileFile, browserExecutable });
+    console.log(`  🖼  ${path.relative(ROOT, profileFile)}`);
+  }
+
+  if (ep.caption) {
+    const tags = (ep.hashtags ?? []).map((t) => `#${t.replace(/^#/, "")}`).join(" ");
+    const captionFile = path.join(out, `${id}-caption.txt`);
+    writeFileSync(captionFile, `${ep.caption}\n\n${tags}\n`);
+    console.log(`  📝 ${path.relative(ROOT, captionFile)}`);
+  }
+}
 const MAX_SECONDS = 40;
 
 /** Durasi kartu teks layar: cukup untuk efek ketik + waktu baca. */
@@ -26,6 +57,7 @@ function screenFrames(text: string, style: string, seconds?: number) {
 async function main() {
   const args = process.argv.slice(2);
   const stills = args.includes("--stills");
+  const kitOnly = args.includes("--kit");
   const file = args.find((a) => !a.startsWith("--"));
   if (!file) {
     console.error("Pakai: npm run episode -- episodes/<file>.json");
@@ -100,6 +132,10 @@ async function main() {
     ["/opt/pw-browsers/chromium_headless_shell"].find((p) => existsSync(p)) ??
     null;
   const serveUrl = await bundle({ entryPoint: path.join(ROOT, "src/index.ts"), publicDir: path.join(ROOT, "public") });
+  if (kitOnly) {
+    await uploadKit(serveUrl, browserExecutable, id, ep);
+    return;
+  }
   const composition = await selectComposition({ serveUrl, id: "Episode", inputProps: props, browserExecutable });
   if (stills) {
     const dir = path.join(ROOT, "out", `${id}-stills`);
@@ -132,7 +168,8 @@ async function main() {
       }
     },
   });
-  console.log(`\n\n✔ Selesai: ${path.relative(ROOT, outFile)} (${seconds.toFixed(1)} detik)`);
+  console.log(`\n\n✔ Video: ${path.relative(ROOT, outFile)} (${seconds.toFixed(1)} detik)\n\nKit upload`);
+  await uploadKit(serveUrl, browserExecutable, id, ep);
 }
 
 main().catch((e) => {

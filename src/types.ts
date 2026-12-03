@@ -5,7 +5,14 @@ export type EpisodeBeat =
   | { screen: string; style?: "boot" | "card" | "outro"; seconds?: number }
   | { who: CharacterId; line: string; tts?: string; action?: "jatuh" };
 
-export type Episode = { title: string; beats: EpisodeBeat[] };
+export type Episode = {
+  title: string;
+  /** teks caption Instagram (opsional) */
+  caption?: string;
+  /** tanpa tanda # */
+  hashtags?: string[];
+  beats: EpisodeBeat[];
+};
 
 /** Beat yang sudah diberi waktu (frame) dan audio, siap dirender. */
 export type TimedScreen = {

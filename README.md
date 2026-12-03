@@ -15,6 +15,10 @@ Perintah ini akan:
 1. **Membuat suara** tiap baris dialog lewat ElevenLabs (model `eleven_multilingual_v2`, mendukung Bahasa Indonesia).
 2. **Menyusun timeline**: durasi mengikuti panjang dialog (dijaga minimal 15 detik; ada peringatan kalau lebih dari 40 detik).
 3. **Merender** ke `out/<nama-episode>.mp4`.
+4. **Membuat kit upload**: `out/<nama>-cover.png` (cover Reels), `out/<nama>-caption.txt` (dari field `caption` + `hashtags`), dan `out/profile-picture.png`.
+
+Hanya kit upload, tanpa render ulang video: `npm run episode -- episodes/<file>.json --kit`.
+Langkah membuat akun dan mengunggah: [docs/PANDUAN-INSTAGRAM.md](docs/PANDUAN-INSTAGRAM.md).
 
 Pratinjau cepat tanpa render video (satu PNG per beat, ke `out/<nama>-stills/`):
 
@@ -43,6 +47,8 @@ Satu episode = satu file JSON di `episodes/`:
 
 | Field | Keterangan |
 |---|---|
+| `title` | Judul episode, juga tampil di cover. |
+| `caption`, `hashtags` | (opsional) Caption Instagram dan daftar hashtag tanpa `#`. |
 | `screen` | Teks layar penuh. Gaya otomatis: beat pertama = layar *boot*, beat terakhir = *outro* dengan logo dan tombol Follow. Bisa diatur lewat `"style": "boot" \| "card" \| "outro"` dan `"seconds"`. |
 | `who` | `arden`, `luna`, `bimo`, `sage`, `mira`, atau `magang`. |
 | `line` | Teks dialog, tampil sebagai subtitle. |

@@ -1,0 +1,53 @@
+# Panduan peluncuran Instagram NEXA Office
+
+Semua bahan ada di `out/`:
+
+| File | Untuk |
+|---|---|
+| `profile-picture.png` | Foto profil (1080×1080, aman dipotong bulat) |
+| `001-hari-pertama.mp4` | Video Reels |
+| `001-hari-pertama-cover.png` | Cover Reels (judul aman untuk potongan grid 3:4) |
+| `001-hari-pertama-caption.txt` | Caption + hashtag, siap tempel |
+
+Kirim keempat file itu ke HP dulu (misalnya lewat Google Drive, atau unduh dari GitHub).
+
+## 1. Buat akun
+
+1. Buka aplikasi Instagram → **Buat akun baru**. Pakai email khusus proyek ini, jangan email pribadi.
+2. **Username**: cek mana yang masih tersedia, contohnya:
+   `nexa.office` · `nexaoffice.id` · `nexa.office.ai` · `kantor.nexa`
+3. **Nama**: `NEXA Office`
+4. **Foto profil**: `profile-picture.png`
+5. **Bio** (maks. 150 karakter):
+
+   ```
+   🏢 Kantor futuristik. Semua karyawannya AI.
+   🤖 Arden · Luna · Bimo · Sage · Mira · Si Magang
+   📺 Drama kantor, satu hari per episode
+   ```
+
+6. **Ubah ke akun profesional**: Pengaturan → *Jenis akun dan alat* → *Beralih ke akun profesional* → **Kreator**, kategori *Digital creator* atau *Hiburan*. Gratis, dan kamu dapat statistik (insights). Ini juga syarat kalau nanti upload mau diotomatiskan.
+
+## 2. Upload Reels pertama
+
+1. Tombol **+** → **Reel** → pilih `001-hari-pertama.mp4`.
+2. Jangan tambahkan musik Instagram; video sudah punya suara dan musik sendiri.
+3. **Edit cover** → *Tambah dari galeri* → `001-hari-pertama-cover.png`.
+4. Tempel isi `001-hari-pertama-caption.txt` ke caption.
+5. **Pengaturan lanjutan → aktifkan label AI ("AI info")**. Suara dan karakternya buatan AI, dan Instagram meminta konten seperti ini diberi label. Labelnya juga cocok dengan konsep akun.
+6. Pastikan **"Bagikan ke Feed"** aktif supaya video muncul di grid profil.
+7. **Bagikan**.
+
+## 3. Setelah tayang
+
+- Balas komentar awal dengan gaya Mira: ramah dan sabar ("Halo! Terima kasih sudah mampir ke NEXA Office 💚").
+- Sematkan (pin) Reels ini di profil sebagai pengenalan.
+- Bagikan juga ke Story dengan stiker "Reel baru".
+
+## Episode berikutnya
+
+```bash
+npm run episode -- episodes/002-<judul>.json
+```
+
+Perintah ini menghasilkan video, cover dan caption sekaligus. Isi `caption` dan `hashtags` di file episode.
