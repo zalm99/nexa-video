@@ -57,6 +57,7 @@ const server = http.createServer((req, res) => {
       c.mode(s.mode);
       c.set(s.people || {});
       c.labels(s.labels || null);
+      if (s.cat) c.cat(s.cat);
       for (const [id, v] of Object.entries(s.tp || {})) c.tp(id, v[0], v[1], v[2], v[3] || 0);
       window.__shot = s;
       window.__camAt = (k) => {

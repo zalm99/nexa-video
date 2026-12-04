@@ -4,6 +4,7 @@ import "./fonts";
 import { Background } from "./Background";
 import { DeskWithCharacter } from "./Character";
 import { CHARACTERS, DRAW_ORDER, FALL_SPOT } from "./characters";
+import { Sticker } from "./Sticker";
 import { Captions, HookHeader, ReactionBubble, ScreenCard, type Reaction } from "./Overlays";
 import type { CharacterId, EpisodeProps, TimedBeat, TimedLine } from "./types";
 import { HEIGHT, WIDTH } from "./types";
@@ -291,6 +292,7 @@ export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFra
       {(line?.clip ? [] : visibleReactions).map((r, i) => (
         <ReactionBubble key={`${r.who}-${r.at}-${i}`} r={r} frame={frame} />
       ))}
+      {line?.sticker ? <Sticker beat={line} frame={frame} /> : null}
       {line ? <Captions beat={line} frame={frame} /> : null}
       {hook ? <HookHeader hook={hook} label={episodeLabel} title={title} frame={frame} introEnd={introEnd || sec(1)} outroFrom={outro?.from ?? durationInFrames} /> : null}
       {beats.map((b, i) =>
@@ -339,6 +341,26 @@ export const Scene: React.FC<EpisodeProps> = ({ beats, music, sfx, durationInFra
               <Sequence key={`k${i}`} from={b.audioFrom} durationInFrames={sec(0.9)} layout="none">
                 <Html5Audio src={staticFile(sfx.sparkle)} volume={0.5} />
               </Sequence>
+            ) : null,
+          )}
+          {/* stiker muncul (pop) + detak hitung mundur */}
+          {lines.map((b, i) =>
+            b.sticker ? (
+              <React.Fragment key={`q${i}`}>
+                <Sequence from={b.from} durationInFrames={sec(0.3)} layout="none">
+                  <Html5Audio src={staticFile(sfx.pop)} volume={0.6} />
+                </Sequence>
+                {b.sticker.answer !== undefined ? (
+                  <Sequence from={b.audioFrom + sec(0.35)} durationInFrames={sec(1)} layout="none">
+                    <Html5Audio src={staticFile(sfx.sparkle)} volume={0.7} />
+                  </Sequence>
+                ) : null}
+                {Array.from({ length: b.sticker.countdown ?? 0 }, (_, k) => (
+                  <Sequence key={k} from={b.from + b.duration - sec(0.15) - sec((b.sticker!.countdown ?? 0) - k)} durationInFrames={sec(0.3)} layout="none">
+                    <Html5Audio src={staticFile(sfx.blip)} volume={0.55} playbackRate={k === (b.sticker!.countdown ?? 0) - 1 ? 1.5 : 1} />
+                  </Sequence>
+                ))}
+              </React.Fragment>
             ) : null,
           )}
           {outro ? (

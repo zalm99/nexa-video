@@ -108,8 +108,9 @@ async function main() {
     }
     const a = audio[i]!;
     // jeda sebelum bicara: kamera sempat tiba; adegan jatuh butuh waktu untuk jatuh dulu
-    const lead = sec(b.action === "jatuh" ? 0.8 : 0.3);
-    const tail = sec(0.25 + (b.hold ?? 0));
+    // v4 bicara lebih natural → jeda antar baris dibuat rapat seperti obrolan
+    const lead = sec(b.action === "jatuh" ? 0.8 : b.sticker ? 0.5 : 0.16);
+    const tail = sec(0.12 + (b.hold ?? 0) + (b.sticker?.countdown ?? 0));
     const audioFrames = Math.ceil(a.seconds * FPS);
     const duration = lead + audioFrames + tail;
     const words = displayWords(b.line, a.words, a.seconds);
@@ -128,6 +129,7 @@ async function main() {
       amps: a.amps,
       words,
       clip: b.clip,
+      sticker: b.sticker,
     });
     t += duration;
   });

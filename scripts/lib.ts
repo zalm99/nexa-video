@@ -57,6 +57,11 @@ export function loadEpisode(file: string): Episode {
         `${file}: beat #${i + 1} harus {"screen": "..."} atau {"who": <${CHARACTER_IDS.join("|")}>, "line": "..."}`,
       );
     }
+    // Tag suara ([sighs], [laughs], [whispers] …) dibaca ElevenLabs v4 tapi tidak tampil di subtitle
+    if (/\[[^\]]*\]/.test(b.line)) {
+      b.tts ??= b.line;
+      b.line = b.line.replace(/\[[^\]]*\]/g, " ").replace(/\s+([,.!?…])/g, "$1").replace(/\s+/g, " ").trim();
+    }
     if (b.action && !ACTIONS.includes(b.action)) {
       throw new Error(`${file}: beat #${i + 1}: action "${b.action}" tidak dikenal (${ACTIONS.join(", ")})`);
     }

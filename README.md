@@ -57,13 +57,21 @@ Satu episode = satu file JSON di `episodes/`:
 | `caption`, `hashtags` | (opsional) Caption Instagram dan daftar hashtag tanpa `#`. |
 | `screen` | Teks layar penuh. Gaya otomatis: beat pertama = layar *boot*, beat terakhir = *outro* dengan logo dan tombol Follow. Bisa diatur lewat `"style": "boot" \| "card" \| "outro"` dan `"seconds"`. |
 | `who` | `yusril`, `luna`, `bimo`, `sage`, `mira`, atau `magang`. |
-| `line` | Teks dialog, tampil sebagai caption 1–3 kata yang sinkron dengan suara. Angka otomatis berwarna kuning. |
+| `line` | Teks dialog, tampil sebagai caption 1–3 kata yang sinkron dengan suara. Angka otomatis berwarna kuning. Boleh berisi tag ekspresi suara (lihat di bawah), yang diucapkan tapi tidak tampil di subtitle. |
 | `tts` | (opsional) Teks yang diucapkan kalau berbeda dari subtitle, misalnya angka yang harus dibaca dengan cara tertentu. |
 | `action` | (opsional) Aksi saat bicara: `pidato` (kepalan tangan + kilau), `palet` (pamer 14 palet warna di layar hologram), `joget` (menari), `grafik` (grafik followers nol di layar hologram), `lambai` (melambai), `jatuh` (jatuh dari kursi dengan "GUBRAK!", lalu tetap terkapar). |
 | `reactions` | (opsional) Emoji reaksi dari karakter lain, mis. `{ "bimo": "😂", "luna": "😭" }`. Muncul sebagai gelembung melayang + karakternya melompat kecil. |
 | `zoomAt` | (opsional) Kata yang memicu zoom dramatis ke wajah, kilat putih dan efek "dun dun". |
 | `hold` | (opsional) Jeda tambahan dalam detik setelah baris, mis. untuk memberi waktu joget. |
 | `clip` | (opsional) Video layar penuh (path relatif `public/`) yang tampil selama baris ini, mis. rekaman kantor 3D. Suara dan caption tetap jalan di atasnya, dengan badge "LIVE · KANTOR 3D". |
+| `sticker` | (opsional) Stiker interaktif ala Instagram. Kuis: `{ "type": "quiz", "q": "...", "options": ["...", "...", "..."], "countdown": 3 }` (hitung mundur 3 detik di akhir baris). Baris pembuka jawaban memakai kuis yang sama dengan `"answer": 2` (indeks dari 0). Polling: `{ "type": "poll", "q": "...", "options": ["A ...", "B ..."] }` (ajakan "Komen A atau B"). |
+
+### Suara natural (ElevenLabs v4)
+
+Model `eleven_v4` memerankan tag dalam kurung siku, jadi baris terdengar seperti orang ngobrol, bukan dibacakan:
+`[sighs]` (menghela napas), `[laughs]`, `[gasps]` (kaget), `[whispers]` (berbisik), `[yawns]` (menguap), `[excited]`.
+Tulis langsung di `line`, mis. `"[sighs] Jam lima pas... semua langsung log out."`. Tag dibuang dari subtitle secara otomatis.
+Tips: pakai bahasa lisan ("nggak", "gimana", "nah", "terus"), titik tiga untuk jeda, dan sapa penonton langsung ("kamu yang lagi nonton...").
 
 `\n` di teks layar = pindah baris.
 
@@ -76,7 +84,7 @@ node scripts/capture-3d.cjs episodes/002-upgrade-3d.shots.json public/clips/002 
 node scripts/capture-3d.cjs episodes/002-upgrade-3d.shots.json public/clips/002 kolam      # satu shot saja
 ```
 
-Tiap shot di file `*.shots.json` berisi `mode` (siang/sunset/malam), `seconds`, `cam` (dua keyframe posisi `p` dan titik bidik `t`, plus `fov`), `people` (status dan lokasi tiap karakter), `labels` (label nama yang ditampilkan), dan `tp` (posisi bebas, mis. Si Magang di dalam kolam). Rekaman memakai renderer perangkat lunak, jadi butuh sekitar 1–1,5 detik per frame.
+Tiap shot di file `*.shots.json` berisi `mode` (siang/sunset/malam), `seconds`, `cam` (dua keyframe posisi `p` dan titik bidik `t`, plus `fov`), `people` (status dan lokasi tiap karakter), `labels` (label nama yang ditampilkan), `tp` (posisi bebas, mis. Si Magang di dalam kolam), dan `cat` (posisi Oyen si kucing kantor `[x, z, arah, tinggi]`; tanpa ini Oyen berkeliling). Lokasi istirahat: `pantry`, `lounge`, `kolam`, `pod` (nap pod), `taman` (hammock + api unggun), `karaoke`; status `tidur` = tidur siang. Rekaman memakai renderer perangkat lunak, jadi butuh sekitar 1–1,5 detik per frame.
 
 ## Karakter & suara
 
@@ -87,7 +95,7 @@ Tiap shot di file `*.shots.json` berisi `mode` (siang/sunset/malam), `seconds`, 
 | Bimo | Marketing | `#ff8a3d` | Pratama: pria muda energik |
 | Sage | Data Analyst | `#aab6cc` | Mahaputra: datar, kaku, tenang |
 | Mira | Customer Service | `#2fd4b5` | Nesah Paramitha: hangat dan sopan |
-| Si Magang | Magang | `#ffd23f` | Kak Ceria, nadanya dinaikkan 4 semitone |
+| Si Magang | Magang | `#ffd23f` | Kak Ceria, nadanya dinaikkan 3 semitone |
 
 Pilihan suara dan setelannya (stability, style, speed, pitch) ada di `config/voices.json`.
 Suara dari library ditambahkan ke akun ElevenLabs secara otomatis saat pertama kali dipakai.

@@ -70,7 +70,13 @@ async function analyse(mp3: string): Promise<{ seconds: number; amps: number[] }
 function wordsFrom(al: Alignment): WordTiming[] {
   const words: WordTiming[] = [];
   let cur: WordTiming | null = null;
+  let inTag = false; // [sighs], [laughs] … ikut di alignment tapi bukan kata
   al.characters.forEach((ch, i) => {
+    if (ch === "[") inTag = true;
+    if (inTag) {
+      if (ch === "]") inTag = false;
+      return;
+    }
     if (/\s/.test(ch)) {
       if (cur) words.push(cur);
       cur = null;

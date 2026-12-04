@@ -1,5 +1,5 @@
 {
-  "model_id": "eleven_multilingual_v2",
+  "model_id": "eleven_v4",
   "language_code": "id",
   "output_format": "mp3_44100_128",
   "voices": {
@@ -8,43 +8,80 @@
       "public_owner_id": "89161038251c9876bd945a15c830cf61ac5e45eebc3778cef2525e7960272a83",
       "library_name": "Mizani - Diplomatic, Serious and Steady",
       "alasan": "Bariton dalam, intonasi tegas: CEO yang berwibawa.",
-      "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true, "speed": 0.95 }
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.8,
+        "style": 0.3,
+        "use_speaker_boost": true,
+        "speed": 1.0
+      }
     },
     "luna": {
       "voice_id": "NPDHDOOQCSyifTJZOe6J",
       "public_owner_id": "5b57390d3189c924f69790d5fbaba4383583ad43468651840ca8f401d07ba199",
       "library_name": "Nilasari - Natural, Clear and Inviting",
       "alasan": "Wanita berkelas, artikulasi rapi; style dinaikkan supaya dramatis.",
-      "settings": { "stability": 0.35, "similarity_boost": 0.8, "style": 0.55, "use_speaker_boost": true, "speed": 0.95 }
+      "settings": {
+        "stability": 0.45,
+        "similarity_boost": 0.8,
+        "style": 0.45,
+        "use_speaker_boost": true,
+        "speed": 0.98
+      }
     },
     "bimo": {
       "voice_id": "q8qwd1jY2jS3AWOBeq25",
       "public_owner_id": "af32402bb4a3fd5816f5ffe3fb7411ef2e5a6370cdc5293eca746ba78a86b7da",
       "library_name": "Pratama - Clear, Confident and Warm",
       "alasan": "Pria muda ala konten gaming/hiburan: energik dan heboh.",
-      "settings": { "stability": 0.3, "similarity_boost": 0.75, "style": 0.7, "use_speaker_boost": true, "speed": 1.08 }
+      "settings": {
+        "stability": 0.4,
+        "similarity_boost": 0.75,
+        "style": 0.55,
+        "use_speaker_boost": true,
+        "speed": 1.06
+      }
     },
     "sage": {
       "voice_id": "v70fYBHUOrHA3AKIBjPq",
       "public_owner_id": "482ea0a3dac1052b34e09319333e5bc8382ead438ffc8e686c1f37b55b394a7b",
       "library_name": "Mahaputra - Neutral, Calm and Gravelly",
       "alasan": "Kaku, datar, stabil: cocok untuk analis data yang serba logis.",
-      "settings": { "stability": 0.85, "similarity_boost": 0.8, "style": 0.0, "use_speaker_boost": true, "speed": 0.92 }
+      "settings": {
+        "stability": 0.65,
+        "similarity_boost": 0.8,
+        "style": 0.1,
+        "use_speaker_boost": true,
+        "speed": 0.96
+      }
     },
     "mira": {
       "voice_id": "fUesUKVrbYRcEnWoLXet",
       "public_owner_id": "5dd025e69779ab21a2022dd91bedb1cb70d0e5e29946d0853aff050cc5a36720",
       "library_name": "Nesah Paramitha - Warm, Calm and Clear",
       "alasan": "Wanita hangat, sopan, sabar: suara customer service yang ramah.",
-      "settings": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true, "speed": 1.0 }
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.8,
+        "style": 0.3,
+        "use_speaker_boost": true,
+        "speed": 1.02
+      }
     },
     "magang": {
       "voice_id": "d15jrIAARvF899pDoC6T",
       "public_owner_id": "a0f5b941a4eb06e7b8e76f9da7dff48dca632a5d63dee3723b0864e5b2d11f5f",
       "library_name": "Kak Ceria - Cute Kids Storyteller",
       "alasan": "Ceria dan lucu; nadanya dinaikkan lagi supaya terdengar seperti robot kecil.",
-      "settings": { "stability": 0.4, "similarity_boost": 0.75, "style": 0.5, "use_speaker_boost": true, "speed": 1.0 },
-      "pitch_semitones": 4
+      "settings": {
+        "stability": 0.45,
+        "similarity_boost": 0.75,
+        "style": 0.45,
+        "use_speaker_boost": true,
+        "speed": 1.02
+      },
+      "pitch_semitones": 3
     }
-  }
+  },
+  "catatan": "eleven_v4: tulis tag suara di line/tts, mis. [sighs] [laughs] [whispers] [yawns] [gasps] [excited]. Tag tidak muncul di subtitle."
 }

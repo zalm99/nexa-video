@@ -1,0 +1,333 @@
+{
+ "tour": {
+  "mode": "siang",
+  "seconds": 6,
+  "people": {
+   "yusril": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Rencana kantor betah",
+    "folder": "Strategi",
+    "pr": 40
+   },
+   "luna": {
+    "st": "istirahat",
+    "loc": "taman",
+    "rest": 99
+   },
+   "sage": {
+    "st": "istirahat",
+    "loc": "taman",
+    "rest": 99
+   },
+   "bimo": {
+    "st": "istirahat",
+    "loc": "karaoke",
+    "rest": 99
+   },
+   "mira": {
+    "st": "istirahat",
+    "loc": "karaoke",
+    "rest": 99
+   },
+   "magang": {
+    "st": "tidur",
+    "loc": "pod",
+    "rest": 99
+   }
+  },
+  "labels": [
+   "luna",
+   "bimo",
+   "magang",
+   "oyen"
+  ],
+  "cam": {
+   "fov": 55,
+   "keys": [
+    {
+     "p": [
+      -16,
+      16,
+      32
+     ],
+     "t": [
+      -3,
+      0,
+      13
+     ]
+    },
+    {
+     "p": [
+      8,
+      13,
+      30
+     ],
+     "t": [
+      -1,
+      0,
+      13
+     ]
+    }
+   ]
+  }
+ },
+ "pod": {
+  "mode": "sunset",
+  "seconds": 5.5,
+  "people": {
+   "mira": {
+    "st": "istirahat",
+    "loc": "pod",
+    "rest": 99
+   },
+   "sage": {
+    "st": "tidur",
+    "loc": "pod",
+    "rest": 99
+   }
+  },
+  "labels": [
+   "mira",
+   "sage"
+  ],
+  "cam": {
+   "fov": 55,
+   "keys": [
+    {
+     "p": [
+      -6.6,
+      2.3,
+      7.8
+     ],
+     "t": [
+      -4.6,
+      0.8,
+      12.6
+     ]
+    },
+    {
+     "p": [
+      -0.8,
+      2.0,
+      8.3
+     ],
+     "t": [
+      -2.8,
+      0.8,
+      12.6
+     ]
+    }
+   ]
+  }
+ },
+ "taman": {
+  "mode": "sunset",
+  "seconds": 5.5,
+  "people": {
+   "luna": {
+    "st": "istirahat",
+    "loc": "taman",
+    "rest": 99
+   },
+   "sage": {
+    "st": "istirahat",
+    "loc": "taman",
+    "rest": 99
+   },
+   "yusril": {
+    "st": "istirahat",
+    "loc": "taman",
+    "rest": 99
+   }
+  },
+  "labels": [
+   "luna"
+  ],
+  "cam": {
+   "fov": 55,
+   "keys": [
+    {
+     "p": [
+      -14.2,
+      3.2,
+      14.6
+     ],
+     "t": [
+      -12,
+      0.9,
+      21
+     ]
+    },
+    {
+     "p": [
+      -12.2,
+      2.1,
+      16.4
+     ],
+     "t": [
+      -12,
+      1.0,
+      20.6
+     ]
+    }
+   ]
+  }
+ },
+ "karaoke": {
+  "mode": "malam",
+  "seconds": 5.5,
+  "people": {
+   "bimo": {
+    "st": "istirahat",
+    "loc": "karaoke",
+    "rest": 99
+   },
+   "luna": {
+    "st": "istirahat",
+    "loc": "karaoke",
+    "rest": 99
+   },
+   "mira": {
+    "st": "istirahat",
+    "loc": "karaoke",
+    "rest": 99
+   },
+   "yusril": {
+    "st": "istirahat",
+    "loc": "karaoke",
+    "rest": 99
+   },
+   "sage": {
+    "st": "istirahat",
+    "loc": "karaoke",
+    "rest": 99
+   }
+  },
+  "labels": [],
+  "cam": {
+   "fov": 55,
+   "keys": [
+    {
+     "p": [
+      9.2,
+      2.6,
+      5.2
+     ],
+     "t": [
+      9.2,
+      1.3,
+      12
+     ]
+    },
+    {
+     "p": [
+      9.0,
+      2.0,
+      7.6
+     ],
+     "t": [
+      9.2,
+      1.5,
+      12.4
+     ]
+    }
+   ]
+  }
+ },
+ "oyen": {
+  "mode": "siang",
+  "seconds": 5.5,
+  "people": {
+   "sage": {
+    "st": "kerja",
+    "loc": "desk",
+    "task": "Hitung skor kenyamanan",
+    "folder": "Data",
+    "pr": 30
+   }
+  },
+  "cat": [
+   -4.6,
+   -0.25,
+   -0.66,
+   0.815
+  ],
+  "labels": [
+   "oyen",
+   "sage"
+  ],
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      -7.2,
+      1.9,
+      2.9
+     ],
+     "t": [
+      -4.3,
+      1.0,
+      0.15
+     ]
+    },
+    {
+     "p": [
+      -6.2,
+      1.55,
+      1.9
+     ],
+     "t": [
+      -4.3,
+      1.0,
+      0.15
+     ]
+    }
+   ]
+  }
+ },
+ "reveal": {
+  "mode": "malam",
+  "seconds": 5,
+  "people": {
+   "magang": {
+    "st": "tidur",
+    "loc": "pod",
+    "rest": 99
+   }
+  },
+  "labels": [
+   "magang"
+  ],
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      -2.4,
+      1.6,
+      8.8
+     ],
+     "t": [
+      -2.4,
+      0.8,
+      12.6
+     ]
+    },
+    {
+     "p": [
+      -2.4,
+      1.25,
+      10.3
+     ],
+     "t": [
+      -2.4,
+      0.75,
+      12.6
+     ]
+    }
+   ]
+  }
+ }
+}

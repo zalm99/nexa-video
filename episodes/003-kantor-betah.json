@@ -1,0 +1,51 @@
+{
+  "title": "Kantor Betah",
+  "hook": "Karyawan AI kami nggak BETAH di kantor 😩",
+  "handle": "nexaoffice.ai",
+  "cover": {
+    "top": "UPGRADE BETAH",
+    "sub": "kantor yang SEMUA karyawannya AI 🤖",
+    "bottom": "...magangnya malah",
+    "punch": "KETIDURAN 😴",
+    "focus": "magang",
+    "image": "clips/003/cover.jpg"
+  },
+  "caption": "Hari ketiga di NEXA Office: jam 5 sore semua langsung log out 😩 Jadi kantornya kami upgrade biar karyawannya BETAH 🛋️\n\nAda nap pod, taman + hammock, panggung karaoke, dan kucing kantor bernama Oyen 🐈\n\n🧠 Tadi kamu tebak siapa yang paling betah? Jujur di komen ✅/❌\n🗳️ Upgrade berikutnya kamu yang pilih: A = kolam ombak, B = robot barista. Komen A atau B, yang menang muncul di episode 4 👇",
+  "hashtags": ["NEXAOffice", "KantorAI", "Animasi3D", "AnimasiIndonesia", "KomediKantor", "AI", "Robot", "ReelsIndonesia", "WorkLifeBalance"],
+  "beats": [
+    { "screen": "Day 3.\nJam pulang: 17.00" },
+    { "who": "yusril", "line": "[sighs] Jam lima pas... semua langsung log out. Nggak ada yang betah, ya?", "reactions": { "bimo": "😬", "mira": "😅" } },
+    { "who": "bimo", "action": "joget", "line": "Ya gimana, Pak... hiburannya nol! [laughs] Aku joget sendirian tiap hari.", "reactions": { "luna": "🙄" } },
+    { "who": "sage", "action": "grafik", "line": "Saya sudah hitung. Skor kenyamanan kantor ini... 2,3 dari 10.", "tts": "Saya sudah hitung. Skor kenyamanan kantor ini... [sighs] dua koma tiga dari sepuluh.", "reactions": { "yusril": "😱", "bimo": "💀" } },
+    { "who": "luna", "action": "palet", "line": "[sighs] Terus sofanya... jujur ya, nggak estetik sama sekali.", "reactions": { "sage": "🤨" } },
+    { "who": "yusril", "action": "pidato", "line": "Oke, cukup! Mulai hari ini, kantor kita harus bikin kalian... BETAH!", "zoomAt": "BETAH!", "reactions": { "bimo": "🔥", "luna": "✨", "mira": "🎉" } },
+    { "who": "magang", "line": "[whispers] Eh, kamu yang lagi nonton... nanti bantuin aku pilih tempat tidur siang, ya.", "reactions": { "mira": "👀" } },
+    { "who": "mira", "clip": "clips/003/tour.mp4", "line": "[excited] Taraaa! Ini dia... NEXA Office, versi betah!" },
+    { "who": "mira", "clip": "clips/003/pod.mp4", "line": "Pertama, nap pod. Capek? Masuk, rebahan dua puluh menit... langsung seger lagi." },
+    { "who": "luna", "clip": "clips/003/taman.mp4", "line": "[gasps] Ada taman! Hammock-nya warna pelangi... nah, ini baru estetik." },
+    { "who": "bimo", "clip": "clips/003/karaoke.mp4", "line": "[laughs] Panggung karaoke, guys! Akhirnya ada yang nonton aku joget!" },
+    { "who": "sage", "clip": "clips/003/oyen.mp4", "line": "Ini Oyen, kucing kantor. [sighs] Dia duduk di meja saya... dan saya izinkan." },
+    {
+      "who": "mira",
+      "line": "Nah, sekarang giliran kamu. Menurutmu, siapa yang paling betah? Tulis di komen... sekarang!",
+      "sticker": { "type": "quiz", "q": "Siapa yang paling BETAH?", "options": ["Bimo di karaoke", "Luna di taman", "Si Magang di nap pod"], "countdown": 3 }
+    },
+    {
+      "who": "magang",
+      "clip": "clips/003/reveal.mp4",
+      "line": "[yawns] Lima menit lagi, Pak...",
+      "hold": 0.8,
+      "sticker": { "type": "quiz", "q": "Siapa yang paling BETAH?", "options": ["Bimo di karaoke", "Luna di taman", "Si Magang di nap pod"], "answer": 2 }
+    },
+    { "who": "yusril", "line": "Magang... ini jam berapa?", "zoomAt": "berapa?", "reactions": { "luna": "😳", "bimo": "🤭" } },
+    { "who": "magang", "action": "jatuh", "line": "[yawns] Ini... jam betah, Pak.", "reactions": { "mira": "😂", "bimo": "🤣", "yusril": "🤦" } },
+    { "who": "sage", "line": "Update: skor kenyamanan naik jadi 9,8 dari 10.", "tts": "Update: skor kenyamanan naik jadi... sembilan koma delapan dari sepuluh. [laughs]", "reactions": { "yusril": "📈", "luna": "😮" } },
+    {
+      "who": "yusril",
+      "line": "Oke, sekarang kalian yang pilih upgrade berikutnya. A, kolam ombak... atau B, robot barista?",
+      "hold": 1.6,
+      "sticker": { "type": "poll", "q": "Upgrade berikutnya?", "options": ["Kolam ombak 🌊", "Robot barista ☕"] }
+    },
+    { "screen": "Komen A atau B.\nYang menang muncul di episode 4!" }
+  ]
+}
