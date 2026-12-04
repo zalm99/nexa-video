@@ -21,7 +21,10 @@ export const Sticker: React.FC<{ beat: TimedLine; frame: number }> = ({ beat, fr
   const color = CHARACTERS[beat.who].color;
   const local = frame - beat.from;
   const pop = spring({ frame: local, fps, config: { damping: 12, stiffness: 180 } });
-  const out = interpolate(frame, [end - Math.round(0.15 * fps), end], [1, 0], clamp);
+  // stiker jawaban menyingkir cepat supaya adegan lucunya terlihat
+  const gone = s.answer !== undefined ? beat.audioFrom + Math.round(1.7 * fps) : end - Math.round(0.15 * fps);
+  const out = interpolate(frame, [gone, gone + Math.round(0.2 * fps)], [1, 0], clamp);
+  if (out <= 0) return null;
   const revealAt = beat.audioFrom - beat.from + Math.round(0.35 * fps);
   const reveal = s.answer !== undefined ? spring({ frame: local - revealAt, fps, config: { damping: 10, stiffness: 200 } }) : 0;
   const cdFrames = Math.round((s.countdown ?? 0) * fps);
@@ -38,7 +41,7 @@ export const Sticker: React.FC<{ beat: TimedLine; frame: number }> = ({ beat, fr
         right: 90,
         top: 470,
         opacity: out,
-        transform: `scale(${0.6 + pop * 0.4}) rotate(${(1 - pop) * -6 + (isPoll ? 0 : -1.5)}deg)`,
+        transform: `translateY(${(1 - out) * -120}px) scale(${0.6 + pop * 0.4}) rotate(${(1 - pop) * -6 + (isPoll ? 0 : -1.5)}deg)`,
         transformOrigin: "50% 0%",
         fontFamily: UI,
       }}
