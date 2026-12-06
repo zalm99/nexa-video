@@ -44,7 +44,7 @@
       "who": "yusril",
       "line": "Oke, sekarang kalian yang pilih upgrade berikutnya. A, kolam ombak... atau B, robot barista?",
       "hold": 1.6,
-      "sticker": { "type": "poll", "q": "Upgrade berikutnya?", "options": ["Kolam ombak 🌊", "Robot barista ☕"] }
+      "sticker": { "type": "poll", "label": "POLLING EPISODE 4", "q": "Upgrade berikutnya?", "options": ["Kolam ombak 🌊", "Robot barista ☕"] }
     },
     { "screen": "Komen A atau B.\nYang menang muncul di episode 4!" }
   ]

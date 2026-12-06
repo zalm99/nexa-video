@@ -59,7 +59,7 @@ export const Sticker: React.FC<{ beat: TimedLine; frame: number }> = ({ beat, fr
             textShadow: "0 3px 0 rgba(0,0,0,0.2)",
           }}
         >
-          <div style={{ fontSize: 30, letterSpacing: 4, opacity: 0.9 }}>{isPoll ? "POLLING EPISODE 4" : s.answer !== undefined ? "JAWABANNYA…" : "TEBAK DULU!"}</div>
+          <div style={{ fontSize: 30, letterSpacing: 4, opacity: 0.9 }}>{s.label ?? (isPoll ? "POLLING" : s.answer !== undefined ? "JAWABANNYA…" : "TEBAK DULU!")}</div>
           {s.q}
         </div>
         <div style={{ padding: "26px 32px 30px", display: isPoll ? "flex" : "block", gap: 22 }}>

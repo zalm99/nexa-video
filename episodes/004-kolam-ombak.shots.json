@@ -1,0 +1,229 @@
+{
+ "ombak": {
+  "mode": "sunset",
+  "seconds": 6,
+  "people": {
+   "bimo": {
+    "st": "istirahat",
+    "loc": "kolam",
+    "rest": 99
+   },
+   "luna": {
+    "st": "istirahat",
+    "loc": "kolam",
+    "rest": 99
+   },
+   "magang": {
+    "st": "istirahat",
+    "loc": "kolam",
+    "rest": 99
+   }
+  },
+  "tp": {
+   "bimo": [
+    14.8,
+    19.4,
+    -1.57,
+    0.25
+   ]
+  },
+  "float": {
+   "bimo": 0.25
+  },
+  "surf": "bimo",
+  "anim": {
+   "bimo": "Dance",
+   "barista": "Wave"
+  },
+  "labels": [
+   "barista",
+   "bimo"
+  ],
+  "cam": {
+   "fov": 55,
+   "keys": [
+    {
+     "p": [
+      6.2,
+      5.0,
+      26.0
+     ],
+     "t": [
+      13.6,
+      0.4,
+      19.6
+     ]
+    },
+    {
+     "p": [
+      8.2,
+      3.4,
+      24.6
+     ],
+     "t": [
+      13.4,
+      0.6,
+      19.6
+     ]
+    }
+   ]
+  }
+ },
+ "kafe": {
+  "mode": "siang",
+  "seconds": 5.5,
+  "people": {},
+  "anim": {
+   "barista": "Wave"
+  },
+  "labels": [
+   "barista"
+  ],
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      11.3,
+      2.1,
+      23.6
+     ],
+     "t": [
+      11.3,
+      1.3,
+      19.6
+     ]
+    },
+    {
+     "p": [
+      11.3,
+      1.7,
+      22.4
+     ],
+     "t": [
+      11.3,
+      1.4,
+      19.6
+     ]
+    }
+   ]
+  }
+ },
+ "surf": {
+  "mode": "siang",
+  "seconds": 5.5,
+  "people": {
+   "bimo": {
+    "st": "istirahat",
+    "loc": "kolam",
+    "rest": 99
+   }
+  },
+  "tp": {
+   "bimo": [
+    14.6,
+    19.6,
+    0.5,
+    0.25
+   ]
+  },
+  "float": {
+   "bimo": 0.25
+  },
+  "surf": "bimo",
+  "anim": {
+   "bimo": "Dance",
+   "barista": "ThumbsUp"
+  },
+  "labels": [
+   "bimo"
+  ],
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      17.4,
+      1.3,
+      23.6
+     ],
+     "t": [
+      14.6,
+      0.9,
+      19.6
+     ]
+    },
+    {
+     "p": [
+      16.2,
+      1.1,
+      22.6
+     ],
+     "t": [
+      14.6,
+      0.9,
+      19.6
+     ]
+    }
+   ]
+  }
+ },
+ "kecebur": {
+  "mode": "sunset",
+  "seconds": 5,
+  "people": {
+   "sage": {
+    "st": "istirahat",
+    "loc": "kolam",
+    "rest": 99
+   }
+  },
+  "tp": {
+   "sage": [
+    13.9,
+    20.5,
+    -0.3,
+    -0.6
+   ]
+  },
+  "float": {
+   "sage": -0.6
+  },
+  "anim": {
+   "sage": "Idle",
+   "barista": "Idle"
+  },
+  "labels": [
+   "sage"
+  ],
+  "cam": {
+   "fov": 50,
+   "keys": [
+    {
+     "p": [
+      13.4,
+      2.0,
+      25.0
+     ],
+     "t": [
+      12.9,
+      0.6,
+      20.3
+     ]
+    },
+    {
+     "p": [
+      13.6,
+      1.5,
+      23.9
+     ],
+     "t": [
+      13.3,
+      0.5,
+      20.4
+     ]
+    }
+   ]
+  }
+ }
+}

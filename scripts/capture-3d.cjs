@@ -58,6 +58,9 @@ const server = http.createServer((req, res) => {
       c.set(s.people || {});
       c.labels(s.labels || null);
       if (s.cat) c.cat(s.cat);
+      for (const [id, base] of Object.entries(s.float || {})) c.float(id, base);
+      if (s.surf) c.surf(s.surf);
+      for (const [id, name] of Object.entries(s.anim || {})) c.anim(id, name);
       for (const [id, v] of Object.entries(s.tp || {})) c.tp(id, v[0], v[1], v[2], v[3] || 0);
       window.__shot = s;
       window.__camAt = (k) => {

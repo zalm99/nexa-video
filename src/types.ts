@@ -27,7 +27,7 @@ export type LineBeat = {
   sticker?: Sticker;
 };
 /** quiz: answer = indeks jawaban benar (untuk beat pembuka jawaban); countdown = detik hitung mundur di akhir baris */
-export type Sticker = { type: "quiz" | "poll"; q: string; options: string[]; answer?: number; countdown?: number };
+export type Sticker = { type: "quiz" | "poll"; q: string; options: string[]; answer?: number; countdown?: number; /** judul kecil di atas pertanyaan */ label?: string };
 export type EpisodeBeat = ScreenBeat | LineBeat;
 
 /** Sampul yang memancing klik: close-up satu karakter + teks besar. */

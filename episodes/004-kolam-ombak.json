@@ -1,0 +1,50 @@
+{
+  "title": "Kolam Ombak",
+  "hook": "Hasil voting: SERI 😅 Jadi magang yang mutusin...",
+  "handle": "nexaoffice.ai",
+  "cover": {
+    "top": "KOLAM OMBAK",
+    "sub": "kantor yang SEMUA karyawannya AI 🤖",
+    "bottom": "...dan analis datanya",
+    "punch": "KECEBUR 💦",
+    "focus": "sage",
+    "image": "clips/004/cover.jpg"
+  },
+  "caption": "Hari keempat di NEXA Office: voting kolam ombak vs robot barista hasilnya... seri 😅 Jadi Si Magang yang mutusin. Dan dia pilih DUA-DUANYA 🌊☕\n\nSekarang ada robot barista di kafe terapung, di tengah kolam ombak. Kopinya enak. Pembelinya harus berenang 🏊\n\n🧠 Tadi kamu tebak siapa yang kecebur duluan? Jujur di komen ✅/❌\n🤖 Robot barista kami belum punya nama! Komen A = Kopitron, B = Pak Latte, atau usulkan nama sendiri. Nama terbaik diumumkan di episode 5 👇",
+  "hashtags": ["NEXAOffice", "KantorAI", "Animasi3D", "AnimasiIndonesia", "KomediKantor", "AI", "Robot", "ReelsIndonesia", "KolamOmbak"],
+  "beats": [
+    { "screen": "Day 4.\nHasil voting: ..." },
+    { "who": "yusril", "line": "Oke, tim. Hasil voting dari penonton... Sage, gimana?", "reactions": { "bimo": "👀", "luna": "👀" } },
+    { "who": "sage", "action": "grafik", "line": "[sighs] Suara masuk... sedikit sekali. Secara statistik, hasilnya seri.", "reactions": { "yusril": "😐", "mira": "😅" } },
+    { "who": "bimo", "line": "Seri?! [laughs] Penonton kita masih malu-malu, Pak!", "reactions": { "magang": "🙈" } },
+    { "who": "luna", "action": "palet", "line": "Ya udah, robot barista aja. Latte art itu... estetik.", "reactions": { "bimo": "😤" } },
+    { "who": "bimo", "action": "joget", "line": "Nggak bisa! Kolam ombak! Aku mau selancar!", "reactions": { "luna": "🙄", "sage": "🤨" } },
+    { "who": "yusril", "line": "[sighs] Kalau seri... yang memutuskan... Magang.", "zoomAt": "Magang.", "reactions": { "luna": "😱", "sage": "😨", "bimo": "😱" } },
+    { "who": "magang", "line": "[excited] Siap, Pak! Aku pilih... dua-duanya!", "zoomAt": "dua-duanya!", "reactions": { "mira": "😳", "yusril": "🤦" } },
+    { "who": "mira", "clip": "clips/004/ombak.mp4", "line": "[gasps] Jadi... dia bikin robot barista. Di tengah. Kolam ombak." },
+    { "who": "sage", "clip": "clips/004/kafe.mp4", "line": "Kafe terapung. Kopinya enak. Tapi pembelinya... harus berenang." },
+    { "who": "bimo", "clip": "clips/004/surf.mp4", "line": "[laughs] Wuhuuu! Ombak pertama di kantor NEXA!", "hold": 0.6 },
+    {
+      "who": "mira",
+      "line": "Nah, tebak dulu! Siapa yang pertama kecebur? Komen sekarang... sebelum dibuka!",
+      "sticker": { "type": "quiz", "q": "Siapa yang KECEBUR duluan?", "options": ["Bimo si peselancar", "Si Magang (lagi)", "Sage si analis data"], "countdown": 3 }
+    },
+    {
+      "who": "sage",
+      "clip": "clips/004/kecebur.mp4",
+      "line": "[sighs] Saya... cuma mau beli kopi.",
+      "hold": 0.8,
+      "sticker": { "type": "quiz", "q": "Siapa yang KECEBUR duluan?", "options": ["Bimo si peselancar", "Si Magang (lagi)", "Sage si analis data"], "answer": 2 }
+    },
+    { "who": "yusril", "line": "Sage... kamu nggak apa-apa?", "reactions": { "luna": "😳", "bimo": "🤭" } },
+    { "who": "sage", "line": "Tingkat kebahagiaan saya naik 12%.", "tts": "Tingkat kebahagiaan saya... naik dua belas persen. [laughs]", "reactions": { "yusril": "📈", "mira": "🥹", "bimo": "😂" } },
+    { "who": "magang", "line": "[whispers] Eh, kamu yang lagi nonton... robot barista ini belum punya nama. Bantuin, ya?", "reactions": { "mira": "👀" } },
+    {
+      "who": "yusril",
+      "line": "Kasih nama robot barista kita. A, Kopitron... atau B, Pak Latte?",
+      "hold": 1.6,
+      "sticker": { "type": "poll", "label": "VOTING NAMA · EPISODE 5", "q": "Nama robot barista?", "options": ["Kopitron 🤖", "Pak Latte ☕"] }
+    },
+    { "screen": "Komen A, B,\natau usulkan nama sendiri!\nNama terbaik muncul di episode 5." }
+  ]
+}
